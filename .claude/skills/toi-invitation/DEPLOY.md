@@ -14,3 +14,8 @@ Do this once. After it, each new invitation is just `publish-event.mjs`.
 4. Optional custom domain: Vercel project → Domains. Then update `SITE_URL` in both places and redeploy.
 
 Without Supabase the app only works locally (the local store writes `template/.data/db.json`; Vercel's disk is read-only).
+
+## Updating the app (after setup)
+The Vercel project is connected to GitHub with Root Directory `.claude/skills/toi-invitation/template`.
+Every push to `main` deploys to production automatically: commit and `git push`, no `vercel deploy` needed.
+New invitations never need a deploy: only `publish-event.mjs`.
