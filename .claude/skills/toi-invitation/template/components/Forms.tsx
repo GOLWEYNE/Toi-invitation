@@ -1,0 +1,109 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import type { Lang, RsvpStatus, Wish } from "@/lib/types";
+import { ui, type UIKey } from "@/lib/i18n";
+
+const ERR: Record<string, UIKey> = { rate: "errRate", invalid: "errInvalid", link: "errLink" };
+const input = "w-full rounded-2xl border border-line bg-transparent px-4 py-3 text-ink placeholder:text-muted focus:border-accent focus:outline-none";
+const button = "w-full rounded-full bg-accent px-6 py-3 font-semibold text-[var(--btn-ink)] shadow-md transition active:scale-95 disabled:opacity-60";
+
+/** Shared anti-spam bits: hidden honeypot + time since the form appeared. */
+function useGuard() {
+  const t0 = useRef(0);
+  useEffect(() => { t0.current = performance.now(); }, []);
+  const honeypot = (
+    <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+      <label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
+    </div>
+  );
+  return { honeypot, extra: (f: HTMLFormElement) => ({ website: (f.elements.namedItem("website") as HTMLInputElement)?.value ?? "", elapsed: Math.round(performance.now() - t0.current) }) };
+}
+
+async function post(url: string, body: object): Promise<{ ok?: boolean; error?: string; wish?: Wish }> {
+  try {
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    return await r.json();
+  } catch { return { error: "network" }; }
+}
+
+export function WishesBox({ slug, lang, initial }: { slug: string; lang: Lang; initial: Wish[] }) {
+  const [wishes, setWishes] = useState(initial);
+  const [state, setState] = useState<"idle" | "busy" | "done">("idle");
+  const [error, setError] = useState("");
+  const g = useGuard();
+
+  async function submit(ev: React.FormEvent<HTMLFormElement>) {
+    ev.preventDefault();
+    const f = ev.currentTarget, fd = new FormData(f);
+    setState("busy"); setError("");
+    const res = await post("/api/wishes", { slug, name: fd.get("name"), message: fd.get("message"), ...g.extra(f) });
+    if (res.ok) { if (res.wish) setWishes((w) => [res.wish!, ...w]); f.reset(); setState("done"); }
+    else { setError(ui(ERR[res.error ?? ""] ?? "err", lang)); setState("idle"); }
+  }
+
+  return (
+    <div className="text-left">
+      <form onSubmit={submit} className="relative space-y-3" data-testid="wish-form">
+        {g.honeypot}
+        <input name="name" required minLength={2} maxLength={80} placeholder={ui("yourName", lang)} className={input} />
+        <textarea name="message" required minLength={2} maxLength={500} rows={3} placeholder={ui("yourWish", lang)} className={`${input} resize-none`} />
+        {error && <p className="text-sm text-red-500" role="alert">{error}</p>}
+        {state === "done" && <p className="text-sm text-accent2" role="status">{ui("wishDone", lang)}</p>}
+        <button disabled={state === "busy"} className={button}>{ui("send", lang)}</button>
+      </form>
+      <ul className="mt-6 max-h-96 space-y-3 overflow-y-auto pr-1" data-testid="wish-list">
+        {wishes.length === 0 && <li className="text-center text-sm text-muted">{ui("noWishes", lang)}</li>}
+        {wishes.map((w) => (
+          <li key={w.id} className="rounded-2xl border border-line p-4">
+            <p className="font-display text-lg font-semibold text-accent">{w.name}</p>
+            <p className="mt-1 text-sm leading-relaxed break-words whitespace-pre-line">{w.message}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+const OPTIONS: RsvpStatus[] = ["yes", "yes_spouse", "no"];
+
+export function RsvpForm({ slug, lang }: { slug: string; lang: Lang }) {
+  const [status, setStatus] = useState<RsvpStatus | null>(null);
+  const [state, setState] = useState<"idle" | "busy" | "done">("idle");
+  const [error, setError] = useState("");
+  const g = useGuard();
+
+  async function submit(ev: React.FormEvent<HTMLFormElement>) {
+    ev.preventDefault();
+    if (!status) return setError(ui("errInvalid", lang));
+    const f = ev.currentTarget;
+    setState("busy"); setError("");
+    const res = await post("/api/rsvp", { slug, name: new FormData(f).get("name"), status, ...g.extra(f) });
+    if (res.ok) setState("done");
+    else { setError(ui(ERR[res.error ?? ""] ?? "err", lang)); setState("idle"); }
+  }
+
+  if (state === "done")
+    return (
+      <div role="status" data-testid="rsvp-done">
+        <p className="font-display text-2xl font-semibold text-accent2">{ui("rsvpDone", lang)}</p>
+        <button onClick={() => setState("idle")} className="mt-3 text-sm text-muted underline">{ui("change", lang)}</button>
+      </div>
+    );
+
+  return (
+    <form onSubmit={submit} className="relative space-y-3 text-left" data-testid="rsvp-form">
+      {g.honeypot}
+      <input name="name" required minLength={2} maxLength={80} placeholder={ui("yourName", lang)} className={input} />
+      <div className="grid gap-2" role="radiogroup">
+        {OPTIONS.map((o) => (
+          <label key={o} className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 transition ${status === o ? "border-accent bg-accent/15" : "border-line"}`}>
+            <input type="radio" name="status" value={o} checked={status === o} onChange={() => setStatus(o)} className="accent-[var(--accent)]" />
+            <span>{ui(o, lang)}</span>
+          </label>
+        ))}
+      </div>
+      {error && <p className="text-sm text-red-500" role="alert">{error}</p>}
+      <button disabled={state === "busy"} className={button}>{ui("send", lang)}</button>
+    </form>
+  );
+}

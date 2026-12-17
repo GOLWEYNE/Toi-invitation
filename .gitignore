@@ -1,0 +1,16 @@
+# Secrets: never commit
+.env
+.env*.local
+.vercel/
+
+# Build output and dependencies
+node_modules/
+.next/
+*.tsbuildinfo
+
+# Local preview data and uploaded media
+.data/
+public/media/
+
+# Personal Claude Code settings
+.claude/settings.local.json

@@ -1,0 +1,6 @@
+.env*
+!.env.example
+.data
+public/media
+node_modules
+.next
