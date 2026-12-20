@@ -8,8 +8,11 @@ description: Create and publish a mobile-first online invitation for a Kazakh to
 One Next.js app (`template/`) serves every event at `/<slug>`; each event is one record. Files here: `sample-event.json` (format), `event.schema.json` (field rules), `scripts/validate-event.mjs`, `scripts/publish-event.mjs`, `schema.sql`. One-time Supabase/Vercel setup: `DEPLOY.md` (read only if not deployed yet).
 
 ## 1. Collect details. Never invent any of them
-Ask in one message for whatever is missing:
-- type (wedding / sundet / mereitoi / qyz_uzatu), names for the cover
+First ask which event it is (unless already said), offering the list:
+үйлену тойы `wedding`, қыз ұзату `qyz_uzatu`, сүндет той `sundet`, мерейтой `mereitoi`, тұсаукесер `tusaukeser`, бесік той `besik_toi`, сырға салу `syrga_salu`, құдалық `kudalyq`, туған күн `tugan_kun`.
+(Ас, беташар and others aren't supported yet: say so and offer to add them. See `RESEARCH.md` for per-event details and design ideas.)
+Then ask in one message for whatever is missing, with the details that event needs (RESEARCH.md "Per-category details"):
+- names for the cover (couple / bride / child / person and age)
 - date, start time (UTC+05:00 unless told otherwise)
 - venue name, address, **exact 2GIS share link** (not a city page)
 - greeting text in Kazakh; hosts' names (who invites)

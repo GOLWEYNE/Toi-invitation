@@ -7,6 +7,11 @@ export const TYPE_LABEL: Record<EventType, Text> = {
   sundet: { kk: "Сүндет той", ru: "Сундет той" },
   mereitoi: { kk: "Мерейтой", ru: "Юбилей" },
   qyz_uzatu: { kk: "Қыз ұзату", ru: "Кыз узату" },
+  tusaukeser: { kk: "Тұсаукесер", ru: "Тусаукесер" },
+  besik_toi: { kk: "Бесік той", ru: "Бесик той" },
+  syrga_salu: { kk: "Сырға салу", ru: "Сырга салу" },
+  kudalyq: { kk: "Құдалық", ru: "Кудалык" },
+  tugan_kun: { kk: "Туған күн", ru: "День рождения" },
 };
 
 const UI = {

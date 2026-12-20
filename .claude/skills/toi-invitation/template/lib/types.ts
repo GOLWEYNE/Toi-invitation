@@ -1,6 +1,6 @@
 export type Lang = "kk" | "ru";
 export type Text = { kk: string; ru?: string };
-export type EventType = "wedding" | "sundet" | "mereitoi" | "qyz_uzatu";
+export type EventType = "wedding" | "sundet" | "mereitoi" | "qyz_uzatu" | "tusaukeser" | "besik_toi" | "syrga_salu" | "kudalyq" | "tugan_kun";
 export type Theme = "altyn" | "aspan";
 export type RsvpStatus = "yes" | "yes_spouse" | "no";
 

@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const TYPES = ["wedding", "sundet", "mereitoi", "qyz_uzatu"];
+const TYPES = ["wedding", "sundet", "mereitoi", "qyz_uzatu", "tusaukeser", "besik_toi", "syrga_salu", "kudalyq", "tugan_kun"];
 const THEMES = ["altyn", "aspan"];
 const PHOTO_EXT = [".jpg", ".jpeg", ".png", ".webp"];
 const MUSIC_EXT = [".mp3", ".m4a", ".ogg", ".wav"];
