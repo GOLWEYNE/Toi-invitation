@@ -6,8 +6,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const TYPES = ["wedding", "sundet", "mereitoi", "qyz_uzatu"];
-const THEMES = ["altyn", "aspan"];
+const TYPES = ["wedding", "sundet", "mereitoi", "qyz_uzatu", "tusaukeser", "besik_toi", "syrga_salu", "kudalyq", "tugan_kun"];
+const THEMES = ["altyn", "aspan", "ornek", "gul", "aq"];
 const PHOTO_EXT = [".jpg", ".jpeg", ".png", ".webp"];
 const MUSIC_EXT = [".mp3", ".m4a", ".ogg", ".wav"];
 const PLACEHOLDER = /(TODO|TBD|lorem|ipsum|xxx|\?\?\?|\[.*?\]|<.*?>)/i;
@@ -19,7 +19,7 @@ export function validateEvent(ev, baseDir = process.cwd()) {
 
   if (!ev || typeof ev !== "object") return { errors: ["File is not a JSON object"], warnings };
 
-  const known = ["slug","type","theme","languages","names","date","time","utc_offset","greeting","venue","hosts","thank_you","photo","music"];
+  const known = ["slug","type","theme","languages","names","date","time","utc_offset","greeting","venue","hosts","thank_you","photo","music","gather_time","program","dress_code"];
   for (const k of Object.keys(ev)) if (!known.includes(k)) warn(`Unknown field "${k}" (ignored)`);
 
   if (!/^[a-z0-9][a-z0-9-]{2,40}$/.test(ev.slug ?? "")) err("slug: 3-41 chars, lowercase latin letters, digits, dashes (e.g. aruzhan-dauren)");
@@ -65,6 +65,42 @@ export function validateEvent(ev, baseDir = process.cwd()) {
   textField("hosts", true);
   textField("thank_you", false);
   if (ev.thank_you == null) warn("thank_you: not set, a default thank-you will be shown after the event");
+
+  // Optional: guest arrival time, program, dress code
+  const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+  if (ev.gather_time != null) {
+    if (!HHMM.test(ev.gather_time)) err("gather_time: HH:MM (24h)");
+    else if (tOk && ev.gather_time >= ev.time) err("gather_time: must be before the start time");
+  }
+  if (ev.program != null) {
+    if (!Array.isArray(ev.program) || ev.program.length === 0) err('program: list like [{"time":"18:00","text":{"kk":"..."}}]');
+    else {
+      if (ev.program.length > 12) err("program: max 12 items");
+      ev.program.forEach((p, i) => {
+        if (!HHMM.test(p?.time ?? "")) err(`program[${i}].time: HH:MM (24h)`);
+        if (!p?.text || typeof p.text !== "object") return err(`program[${i}].text: object like {"kk": "...", "ru": "..."}`);
+        for (const l of langs) if (!str(p.text[l])) err(`program[${i}].text.${l}: required because languages includes "${l}"`);
+        for (const [l, v] of Object.entries(p.text)) {
+          if (typeof v === "string" && v.length > 120) err(`program[${i}].text.${l}: max 120 characters`);
+          if (typeof v === "string" && PLACEHOLDER.test(v)) err(`program[${i}].text.${l}: looks like placeholder text`);
+        }
+      });
+      const ts = ev.program.map((p) => p?.time ?? "");
+      if (ts.some((t, i) => i > 0 && t < ts[i - 1])) warn("program: times are not in order (fine only if it goes past midnight)");
+    }
+  }
+  if (ev.dress_code != null) {
+    const dc = ev.dress_code;
+    if (typeof dc !== "object" || !dc.text || typeof dc.text !== "object") err('dress_code: {"text": {"kk": "..."}, "colors": ["#e8dcc8"]}');
+    else {
+      for (const l of langs) if (!str(dc.text[l])) err(`dress_code.text.${l}: required because languages includes "${l}"`);
+      for (const [l, v] of Object.entries(dc.text)) if (typeof v === "string" && v.length > 300) err(`dress_code.text.${l}: max 300 characters`);
+      if (dc.colors != null) {
+        if (!Array.isArray(dc.colors) || dc.colors.length > 6) err("dress_code.colors: list of up to 6 colours");
+        else dc.colors.forEach((c, i) => { if (!/^#[0-9a-fA-F]{6}$/.test(c)) err(`dress_code.colors[${i}]: hex colour like #e8dcc8`); });
+      }
+    }
+  }
 
   // Venue
   const v = ev.venue ?? {};

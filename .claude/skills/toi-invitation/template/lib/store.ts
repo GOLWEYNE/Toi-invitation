@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { guestsFor, type EventRow, type Rsvp, type RsvpStatus, type Wish } from "./types";
+import type { EventRow, Rsvp, RsvpInput, Wish } from "./types";
 
 export const usingSupabase = process.env.STORE !== "local" && !!(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
 let sbClient: SupabaseClient | null = null;
@@ -81,36 +81,38 @@ export async function deleteWish(eventId: string, id: string): Promise<boolean> 
   });
 }
 
+const RSVP_COLS = "id,name,status,guests,from_city,comment,created_at";
+
 export async function listRsvps(eventId: string): Promise<Rsvp[]> {
   if (usingSupabase) {
-    const { data, error } = await sb().from("rsvps").select("id,name,status,guests,created_at")
+    const { data, error } = await sb().from("rsvps").select(RSVP_COLS)
       .eq("event_id", eventId).order("created_at", { ascending: false });
     fail(error);
     return data ?? [];
   }
   return (await readDb()).rsvps.filter((r) => r.event_id === eventId).sort(byNewest)
-    .map(({ id, name, status, guests, created_at }) => ({ id, name, status, guests, created_at }));
+    .map(({ id, name, status, guests, from_city, comment, created_at }) => ({ id, name, status, guests, from_city, comment, created_at }));
 }
 
 /** Same name from the same device updates the earlier answer instead of adding a duplicate. */
-export async function saveRsvp(eventId: string, name: string, status: RsvpStatus, ipHash: string): Promise<"created" | "updated"> {
+export async function saveRsvp(eventId: string, r: RsvpInput, ipHash: string): Promise<"created" | "updated"> {
   if (usingSupabase) {
     const { data: ex, error: e1 } = await sb().from("rsvps").select("id")
-      .eq("event_id", eventId).eq("ip_hash", ipHash).ilike("name", name.replace(/[%_\\]/g, "\\$&")).limit(1);
+      .eq("event_id", eventId).eq("ip_hash", ipHash).ilike("name", r.name.replace(/[%_\\]/g, "\\$&")).limit(1);
     fail(e1);
     if (ex?.length) {
-      const { error } = await sb().from("rsvps").update({ status, name }).eq("id", ex[0].id);
+      const { error } = await sb().from("rsvps").update(r).eq("id", ex[0].id);
       fail(error);
       return "updated";
     }
-    const { error } = await sb().from("rsvps").insert({ event_id: eventId, name, status, ip_hash: ipHash });
+    const { error } = await sb().from("rsvps").insert({ event_id: eventId, ...r, ip_hash: ipHash });
     fail(error);
     return "created";
   }
   return mutate((db) => {
-    const ex = db.rsvps.find((r) => r.event_id === eventId && r.ip_hash === ipHash && r.name.toLowerCase() === name.toLowerCase());
-    if (ex) { Object.assign(ex, { status, name, guests: guestsFor(status) }); return "updated" as const; }
-    db.rsvps.push({ id: crypto.randomUUID(), event_id: eventId, name, status, guests: guestsFor(status), ip_hash: ipHash, created_at: new Date().toISOString() });
+    const ex = db.rsvps.find((x) => x.event_id === eventId && x.ip_hash === ipHash && x.name.toLowerCase() === r.name.toLowerCase());
+    if (ex) { Object.assign(ex, r); return "updated" as const; }
+    db.rsvps.push({ id: crypto.randomUUID(), event_id: eventId, ...r, ip_hash: ipHash, created_at: new Date().toISOString() });
     return "created" as const;
   });
 }

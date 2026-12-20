@@ -29,6 +29,48 @@
   --seal: #dfe6f2;
   --btn-ink: #0c1932;
 }
+[data-theme="ornek"] {
+  --bg: #3a0e14;
+  --bg2: #5e1a23;
+  --ink: #fbefd9;
+  --muted: #dcc39d;
+  --accent: #d9a441;      /* gold */
+  --accent2: #f1d18c;     /* light gold */
+  --card: rgba(255, 236, 205, 0.06);
+  --line: rgba(217, 164, 65, 0.45);
+  --env: #7a1d27;
+  --env2: #3a0e14;
+  --seal: #d9a441;
+  --btn-ink: #3a0e14;
+}
+[data-theme="gul"] {
+  --bg: #fbf6f2;
+  --bg2: #f4e2dd;
+  --ink: #4a3936;
+  --muted: #8b736f;
+  --accent: #d48b95;      /* blush rose */
+  --accent2: #6f8f6c;     /* sage */
+  --card: rgba(255, 255, 255, 0.78);
+  --line: rgba(212, 139, 149, 0.38);
+  --env: #c98a93;
+  --env2: #9a5a64;
+  --seal: #f7e6cc;
+  --btn-ink: #ffffff;
+}
+[data-theme="aq"] {
+  --bg: #fafaf7;
+  --bg2: #efeee9;
+  --ink: #161616;
+  --muted: #6c6c6c;
+  --accent: #161616;
+  --accent2: #161616;
+  --card: #ffffff;
+  --line: rgba(22, 22, 22, 0.16);
+  --env: #1d1d1d;
+  --env2: #0b0b0b;
+  --seal: #f4f2ec;
+  --btn-ink: #ffffff;
+}
 
 @theme inline {
   --color-bg: var(--bg);
@@ -105,6 +147,21 @@ body { margin: 0; font-family: var(--font-body); background: #1b1410; }
 }
 [data-theme="aspan"] .names { color: var(--ink); text-shadow: 0 0 24px rgba(100,198,201,.45); }
 [data-theme="aspan"] .float { animation: floaty 6s ease-in-out infinite; }
+
+[data-theme="ornek"] .names { color: var(--accent2); text-shadow: 0 2px 0 rgba(0,0,0,.25), 0 0 28px rgba(217,164,65,.35); }
+[data-theme="ornek"] .float { animation: floaty 7s ease-in-out infinite; }
+[data-theme="gul"] .names { color: var(--ink); }
+[data-theme="gul"] .float { animation: floaty 7s ease-in-out infinite; }
+[data-theme="aq"] .names { font-family: var(--font-body); font-weight: 300; text-transform: uppercase; letter-spacing: .1em; font-size: 2.1rem; line-height: 1.25; }
+[data-theme="aq"] h2 { font-family: var(--font-body); font-size: .95rem; font-weight: 600; text-transform: uppercase; letter-spacing: .28em; }
+
+/* ---------- Гүл: falling petals ---------- */
+@keyframes fall {
+  from { transform: translate(0, -5vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  to { transform: translate(var(--drift, 30px), 110vh) rotate(540deg); opacity: .9; }
+}
+.petal { animation: fall 16s linear infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }

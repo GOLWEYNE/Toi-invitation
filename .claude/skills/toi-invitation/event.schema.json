@@ -5,8 +5,8 @@
   "required": ["slug", "type", "theme", "languages", "names", "date", "time", "greeting", "venue", "hosts", "photo", "music"],
   "properties": {
     "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,40}$", "description": "Short link: /<slug>" },
-    "type": { "enum": ["wedding", "sundet", "mereitoi", "qyz_uzatu"] },
-    "theme": { "enum": ["altyn", "aspan"] },
+    "type": { "enum": ["wedding", "sundet", "mereitoi", "qyz_uzatu", "tusaukeser", "besik_toi", "syrga_salu", "kudalyq", "tugan_kun"] },
+    "theme": { "enum": ["altyn", "aspan", "ornek", "gul", "aq"] },
     "languages": { "type": "array", "items": { "enum": ["kk", "ru"] }, "description": "Must include kk. Add ru for a Russian toggle." },
     "names": { "type": "string", "maxLength": 60, "description": "Shown on the cover, e.g. 'Аружан & Дәурен' or 'Нұрасыл'" },
     "date": { "type": "string", "format": "date", "description": "YYYY-MM-DD" },
@@ -24,6 +24,15 @@
     },
     "hosts": { "$ref": "#/$defs/text" },
     "thank_you": { "$ref": "#/$defs/text", "description": "Optional. Shown after the event instead of the countdown." },
+    "gather_time": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$", "description": "Optional. When guests arrive (before `time`), e.g. 17:00" },
+    "program": {
+      "type": "array", "maxItems": 12, "description": "Optional schedule shown as a timeline",
+      "items": { "type": "object", "required": ["time", "text"], "properties": { "time": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" }, "text": { "$ref": "#/$defs/text" } } }
+    },
+    "dress_code": {
+      "type": "object", "required": ["text"], "description": "Optional dress code with up to 6 colour dots",
+      "properties": { "text": { "$ref": "#/$defs/text" }, "colors": { "type": "array", "maxItems": 6, "items": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" } } }
+    },
     "photo": { "type": "string", "description": "Local path (relative to the event file): jpg/png/webp, the user's own." },
     "music": { "type": "string", "description": "Local path: mp3/m4a/ogg/wav the user has the right to use." }
   },

@@ -17,7 +17,9 @@ create table if not exists public.rsvps (
   event_id    uuid not null references public.events(id) on delete cascade,
   name        text not null check (char_length(name) between 2 and 80),
   status      text not null check (status in ('yes','yes_spouse','no')),
-  guests      int generated always as (case status when 'yes' then 1 when 'yes_spouse' then 2 else 0 end) stored,
+  guests      int not null default 1 check (guests between 0 and 10),
+  from_city   boolean not null default false,
+  comment     text check (comment is null or char_length(comment) <= 300),
   ip_hash     text not null,
   created_at  timestamptz not null default now()
 );
