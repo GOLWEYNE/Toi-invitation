@@ -30,7 +30,8 @@ These notes are **ideas and patterns only**. Never copy their text, images, orna
 - ✓ **"Гостей собираем" time** separate from start time (сбор гостей 17:00 / начало 18:00)
 - ✓ RSVP extras: **number of people** (+/- stepper), **"coming from another city"** checkbox, **comment to host**
 - ✓ Host page totals (coming people, from other cities, not coming, answers)
-- ✗ Host page **filters** + **download Excel/CSV**
+- ✓ Host page **download for Excel** (CSV)
+- ✗ Host page **filters** (all / coming / from other cities / not coming)
 - ✗ Map preview inside the page (not just a button)
 - ✗ Photo gallery / second photo
 
@@ -52,6 +53,6 @@ These notes are **ideas and patterns only**. Never copy their text, images, orna
 
 ## Ideas to build next (priority order)
 1. ~~Program, dress code, add to calendar, arrival time~~ (done)
-2. ~~RSVP party size, from another city, comment; host totals~~ (done); still to do: CSV download + filters
+2. ~~RSVP party size, from another city, comment; host totals~~ (done); CSV download done; still to do: filters
 3. More themes: ұлттық өрнек (ornament), floral classic, modern minimal
 4. Ас type with a calm, respectful layout

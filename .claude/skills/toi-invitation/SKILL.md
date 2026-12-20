@@ -40,7 +40,7 @@ Check: names/date/weekday correct, calendar day marked, 2GIS opens the place, bo
 Needs `template/.env.local` with `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SITE_URL` (see DEPLOY.md).
 `node scripts/publish-event.mjs <event.json>` (no redeploy needed for new events). Give the user:
 - guest link `SITE_URL/<slug>` (to share in WhatsApp)
-- host link `SITE_URL/h/<slug>/<token>`: private RSVP list + delete wishes. Tell them not to forward it.
+- host link `SITE_URL/h/<slug>/<token>`: private RSVP list with totals, "Excel-ге жүктеу" guest-list download, delete wishes. Tell them not to forward it.
 If the Supabase database was created before RSVPs had party size / "from another city" / comment, run `migrations/001-rsvp-details.sql` once in the Supabase SQL editor first.
 Re-running publish updates the event and keeps the same host token (`--new-token` rotates it).
 

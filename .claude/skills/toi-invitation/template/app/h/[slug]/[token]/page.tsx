@@ -38,7 +38,15 @@ export default async function HostPage({ params }: Props) {
         ))}
       </section>
 
-      <h2 className="mt-8 mb-2 text-lg font-semibold">Қонақтар жауабы (RSVP)</h2>
+      <div className="mt-8 mb-2 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold">Қонақтар жауабы (RSVP)</h2>
+        {rsvps.length > 0 && (
+          <a href={`/h/${slug}/${token}/csv`} download data-testid="csv-download"
+            className="rounded-full bg-emerald-700 px-4 py-2 text-sm font-semibold text-white shadow-sm active:scale-95">
+            Excel-ге жүктеу (Скачать)
+          </a>
+        )}
+      </div>
       {rsvps.length === 0 ? <p className="text-stone-500">Әзірге жауап жоқ.</p> : (
         <ul className="divide-y rounded-xl bg-white shadow-sm" data-testid="rsvp-list">
           {rsvps.map((r) => (
