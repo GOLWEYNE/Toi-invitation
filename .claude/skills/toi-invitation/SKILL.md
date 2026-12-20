@@ -17,7 +17,7 @@ Then ask in one message for whatever is missing, with the details that event nee
 - venue name, address, **exact 2GIS share link** (not a city page)
 - greeting text in Kazakh; hosts' names (who invites)
 - Russian too? Then Russian greeting + hosts
-- theme: `altyn` (cream/gold, warm) or `aspan` (night blue/silver, stars)
+- theme (design): `altyn` (cream/gold, warm), `aspan` (night blue/silver, stars), `ornek` (pomegranate red + gold, ою-өрнек bands and pattern), `gul` (ivory/blush/sage, flowers, falling petals), `aq` (white/black modern minimal, initials on the seal)
 - cover photo + music file paths, and confirm they own/have rights to them
 - optional thank-you text (shown after the event; a default exists)
 - optional extras (ask once, all skippable): guest arrival time (`gather_time`, before start), program/schedule (`program`: time + text per item, up to 12), dress code (`dress_code`: text + up to 6 hex colours)

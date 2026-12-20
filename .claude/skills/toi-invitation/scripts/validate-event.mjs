@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const TYPES = ["wedding", "sundet", "mereitoi", "qyz_uzatu", "tusaukeser", "besik_toi", "syrga_salu", "kudalyq", "tugan_kun"];
-const THEMES = ["altyn", "aspan"];
+const THEMES = ["altyn", "aspan", "ornek", "gul", "aq"];
 const PHOTO_EXT = [".jpg", ".jpeg", ".png", ".webp"];
 const MUSIC_EXT = [".mp3", ".m4a", ".ogg", ".wav"];
 const PLACEHOLDER = /(TODO|TBD|lorem|ipsum|xxx|\?\?\?|\[.*?\]|<.*?>)/i;

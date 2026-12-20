@@ -6,7 +6,7 @@
   "properties": {
     "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,40}$", "description": "Short link: /<slug>" },
     "type": { "enum": ["wedding", "sundet", "mereitoi", "qyz_uzatu", "tusaukeser", "besik_toi", "syrga_salu", "kudalyq", "tugan_kun"] },
-    "theme": { "enum": ["altyn", "aspan"] },
+    "theme": { "enum": ["altyn", "aspan", "ornek", "gul", "aq"] },
     "languages": { "type": "array", "items": { "enum": ["kk", "ru"] }, "description": "Must include kk. Add ru for a Russian toggle." },
     "names": { "type": "string", "maxLength": 60, "description": "Shown on the cover, e.g. 'Аружан & Дәурен' or 'Нұрасыл'" },
     "date": { "type": "string", "format": "date", "description": "YYYY-MM-DD" },

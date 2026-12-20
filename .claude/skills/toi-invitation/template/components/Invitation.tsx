@@ -4,7 +4,8 @@ import type { EventData, Lang, Wish } from "@/lib/types";
 import { startsAt } from "@/lib/types";
 import { googleCalendarUrl, icsDataUrl } from "@/lib/calendar";
 import { longDate, monthTitle, parts, shortDate, t, TYPE_LABEL, ui, WEEKDAYS_SHORT } from "@/lib/i18n";
-import { Corner, Divider, HornPair, Rosette, StarField } from "./Ornaments";
+import { HornPair } from "./Ornaments";
+import { Backdrop, Card, Trim, CoverCorners, CoverPhoto, FooterMark, MusicIcon, SealMark, ThemeCtx, ThemedDivider } from "./Decor";
 import { RsvpForm, WishesBox } from "./Forms";
 
 type Props = { event: EventData; wishes: Wish[]; initialLang: Lang; past: boolean };
@@ -44,13 +45,13 @@ export default function Invitation({ event: e, wishes, initialLang, past }: Prop
     else { a.pause(); setPlaying(false); }
   }
 
-  const aspan = e.theme === "aspan";
   const type = t(TYPE_LABEL[e.type], lang);
 
   return (
+    <ThemeCtx.Provider value={e.theme}>
     <div data-theme={e.theme} className="page-bg relative min-h-dvh overflow-x-hidden font-body text-ink">
       <audio ref={audio} src={e.music} loop preload="auto" />
-      {aspan && <StarField />}
+      <Backdrop />
 
       {e.languages.includes("ru") && (
         <div className="fixed top-3 right-3 z-[60] flex overflow-hidden rounded-full border border-line bg-card text-xs font-semibold backdrop-blur" role="group" aria-label="Тіл / Язык">
@@ -68,6 +69,7 @@ export default function Invitation({ event: e, wishes, initialLang, past }: Prop
         <div className={`env-overlay fixed inset-0 z-50 grid place-items-center px-6 ${opening ? "opening" : ""}`}
           style={{ background: "radial-gradient(circle at 50% 40%, var(--env), var(--env2))" }}>
           <button onClick={open} className="flex w-full max-w-[340px] flex-col items-center gap-6 text-[var(--seal)]" aria-label={L("tap")}>
+            <Trim className="text-[var(--seal)]" />
             <p className="font-display text-sm tracking-[.35em] uppercase opacity-80">{type}</p>
             <div className="envelope relative aspect-[3/2] w-full">
               <div className="env-letter grid place-items-center"><HornPair className="h-14 w-14 text-accent" /></div>
@@ -75,11 +77,12 @@ export default function Invitation({ event: e, wishes, initialLang, past }: Prop
               <div className="env-flap rounded-t-md" />
               <div className="env-seal absolute top-[46%] left-1/2 z-[4] grid h-20 w-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full shadow-lg"
                 style={{ background: "radial-gradient(circle at 35% 30%, #fff6, transparent 60%), var(--seal)" }}>
-                <Rosette className="h-16 w-16 text-[var(--env2)]" />
+                <SealMark names={e.names} />
               </div>
             </div>
             <p className="font-display text-3xl font-semibold">{e.names}</p>
             <p className="tap-hint text-sm tracking-wide">{L("tap")}</p>
+            <Trim className="rotate-180 text-[var(--seal)]" />
           </button>
         </div>
       )}
@@ -87,7 +90,7 @@ export default function Invitation({ event: e, wishes, initialLang, past }: Prop
       {opened && (
         <button onClick={toggleMusic} aria-label={playing ? L("musicOff") : L("musicOn")}
           className="fixed right-4 bottom-4 z-40 grid h-12 w-12 place-items-center rounded-full border border-line bg-card text-accent shadow-lg backdrop-blur">
-          <Rosette className={`h-8 w-8 ${playing ? "spin-slow" : "opacity-50"}`} />
+          <MusicIcon playing={playing} />
           {!playing && <span className="absolute h-0.5 w-8 rotate-45 bg-current" />}
         </button>
       )}
@@ -95,22 +98,18 @@ export default function Invitation({ event: e, wishes, initialLang, past }: Prop
       <main className="relative z-10 mx-auto max-w-md">
         {/* 2. Cover */}
         <section className="relative flex min-h-dvh flex-col items-center justify-center px-6 pt-14 pb-10 text-center">
-          <Corner className="top-14 left-3 -rotate-45" />
-          <Corner className="top-14 right-3 rotate-45" />
+          <CoverCorners />
           <p className="font-display text-sm tracking-[.4em] text-muted uppercase">{L("invite")}</p>
-          <div className="float relative mt-12 mb-8 w-[74%]">
-            <Rosette className="spin-slow absolute -inset-[14%] text-accent opacity-30" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={e.photo} alt={e.names} className="relative aspect-[3/4] w-full rounded-t-full border-4 border-[var(--line)] object-cover shadow-2xl" />
-          </div>
+          <CoverPhoto src={e.photo} alt={e.names} />
           <p className="font-display text-xl text-accent italic">{type}</p>
           <h1 className="names mt-1 font-display text-5xl leading-tight font-bold">{e.names}</h1>
           <p className="mt-3 text-sm tracking-[.3em] text-muted">{shortDate(e.date)}</p>
+          <Trim className="mt-8 w-full text-accent" />
         </section>
 
         {/* 3. Greeting */}
         <Section>
-          <Divider className="mb-6" />
+          <ThemedDivider className="mb-6" />
           <h2 className="font-display text-3xl font-semibold text-accent2">{L("dear")}</h2>
           <p className="mt-4 leading-relaxed whitespace-pre-line">{t(e.greeting, lang)}</p>
         </Section>
@@ -195,19 +194,20 @@ export default function Invitation({ event: e, wishes, initialLang, past }: Prop
           </Section>
         )}
 
-        <footer className="flex justify-center pt-4 pb-24 text-accent"><Rosette className="spin-slow h-16 w-16 opacity-60" /></footer>
+        <footer className="flex justify-center pt-4 pb-24 text-accent"><FooterMark /></footer>
       </main>
     </div>
+    </ThemeCtx.Provider>
   );
 }
 
 function Section({ title, children }: { title?: string; children: React.ReactNode }) {
   return (
     <section className="reveal px-5 py-8 text-center">
-      <div className="rounded-3xl border border-line bg-card px-5 py-8 shadow-sm backdrop-blur-sm">
-        {title && <><h2 className="font-display text-3xl font-semibold text-accent2">{title}</h2><Divider className="mt-2 mb-5" /></>}
+      <Card>
+        {title && <><h2 className="font-display text-3xl font-semibold text-accent2">{title}</h2><ThemedDivider className="mt-2 mb-5" /></>}
         {children}
-      </div>
+      </Card>
     </section>
   );
 }

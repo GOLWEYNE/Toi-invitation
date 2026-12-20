@@ -54,5 +54,5 @@ These notes are **ideas and patterns only**. Never copy their text, images, orna
 ## Ideas to build next (priority order)
 1. ~~Program, dress code, add to calendar, arrival time~~ (done)
 2. ~~RSVP party size, from another city, comment; host totals~~ (done); CSV download done; still to do: filters
-3. More themes: ұлттық өрнек (ornament), floral classic, modern minimal
+3. ~~More themes: ұлттық өрнек, floral, modern minimal~~ (done: `ornek`, `gul`, `aq`)
 4. Ас type with a calm, respectful layout
