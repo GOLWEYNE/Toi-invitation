@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import type { Lang, RsvpStatus, Wish } from "@/lib/types";
+import { MAX_PARTY, type Lang, type RsvpStatus, type Wish } from "@/lib/types";
 import { ui, type UIKey } from "@/lib/i18n";
 
 const ERR: Record<string, UIKey> = { rate: "errRate", invalid: "errInvalid", link: "errLink" };
@@ -64,20 +64,25 @@ export function WishesBox({ slug, lang, initial }: { slug: string; lang: Lang; i
   );
 }
 
-const OPTIONS: RsvpStatus[] = ["yes", "yes_spouse", "no"];
+const OPTIONS: RsvpStatus[] = ["yes", "no"];
 
 export function RsvpForm({ slug, lang }: { slug: string; lang: Lang }) {
   const [status, setStatus] = useState<RsvpStatus | null>(null);
+  const [guests, setGuests] = useState(1);
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
   const [error, setError] = useState("");
   const g = useGuard();
+  const yes = status === "yes";
 
   async function submit(ev: React.FormEvent<HTMLFormElement>) {
     ev.preventDefault();
     if (!status) return setError(ui("errInvalid", lang));
-    const f = ev.currentTarget;
+    const f = ev.currentTarget, fd = new FormData(f);
     setState("busy"); setError("");
-    const res = await post("/api/rsvp", { slug, name: new FormData(f).get("name"), status, ...g.extra(f) });
+    const res = await post("/api/rsvp", {
+      slug, name: fd.get("name"), status, guests: yes ? guests : 0,
+      from_city: yes && fd.get("from_city") === "on", comment: fd.get("comment") ?? "", ...g.extra(f),
+    });
     if (res.ok) setState("done");
     else { setError(ui(ERR[res.error ?? ""] ?? "err", lang)); setState("idle"); }
   }
@@ -90,17 +95,36 @@ export function RsvpForm({ slug, lang }: { slug: string; lang: Lang }) {
       </div>
     );
 
+  const step = "grid h-11 w-11 place-items-center rounded-full border border-line text-xl text-accent disabled:opacity-40";
   return (
     <form onSubmit={submit} className="relative space-y-3 text-left" data-testid="rsvp-form">
       {g.honeypot}
       <input name="name" required minLength={2} maxLength={80} placeholder={ui("yourName", lang)} className={input} />
-      <div className="grid gap-2" role="radiogroup">
+      <div className="grid grid-cols-2 gap-2" role="radiogroup">
         {OPTIONS.map((o) => (
-          <label key={o} className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 transition ${status === o ? "border-accent bg-accent/15" : "border-line"}`}>
-            <input type="radio" name="status" value={o} checked={status === o} onChange={() => setStatus(o)} className="accent-[var(--accent)]" />
-            <span>{ui(o, lang)}</span>
+          <label key={o} className={`flex cursor-pointer items-center justify-center gap-2 rounded-2xl border px-3 py-3 text-center transition ${status === o ? "border-accent bg-accent/15" : "border-line"}`}>
+            <input type="radio" name="status" value={o} checked={status === o} onChange={() => setStatus(o)} className="sr-only" />
+            <span className="font-semibold">{ui(o, lang)}</span>
           </label>
         ))}
+      </div>
+      {yes && (
+        <div className="space-y-3 rounded-2xl border border-line p-4" data-testid="rsvp-yes">
+          <p className="text-sm">{ui("partySize", lang)}</p>
+          <div className="flex items-center justify-center gap-6">
+            <button type="button" className={step} onClick={() => setGuests((n) => Math.max(1, n - 1))} disabled={guests <= 1} aria-label={ui("less", lang)}>−</button>
+            <output className="min-w-8 text-center font-display text-3xl font-bold text-accent tabular-nums" data-testid="party-size" aria-live="polite">{guests}</output>
+            <button type="button" className={step} onClick={() => setGuests((n) => Math.min(MAX_PARTY, n + 1))} disabled={guests >= MAX_PARTY} aria-label={ui("more", lang)}>+</button>
+          </div>
+          <label className="flex cursor-pointer items-center gap-3 text-sm">
+            <input type="checkbox" name="from_city" className="h-5 w-5 accent-[var(--accent)]" />
+            {ui("fromCity", lang)}
+          </label>
+        </div>
+      )}
+      <div>
+        <textarea name="comment" maxLength={300} rows={2} placeholder={ui("note", lang)} className={`${input} resize-none`} />
+        <p className="mt-1 px-2 text-xs text-muted">{ui("noteHint", lang)}</p>
       </div>
       {error && <p className="text-sm text-red-500" role="alert">{error}</p>}
       <button disabled={state === "busy"} className={button}>{ui("send", lang)}</button>

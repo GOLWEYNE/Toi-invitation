@@ -20,6 +20,7 @@ Then ask in one message for whatever is missing, with the details that event nee
 - theme: `altyn` (cream/gold, warm) or `aspan` (night blue/silver, stars)
 - cover photo + music file paths, and confirm they own/have rights to them
 - optional thank-you text (shown after the event; a default exists)
+- optional extras (ask once, all skippable): guest arrival time (`gather_time`, before start), program/schedule (`program`: time + text per item, up to 12), dress code (`dress_code`: text + up to 6 hex colours)
 - slug wish (latin, e.g. `aruzhan-dauren`), otherwise propose one
 
 If the user asks you to draft the greeting, draft it and get explicit approval of the text.
@@ -40,6 +41,7 @@ Needs `template/.env.local` with `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `S
 `node scripts/publish-event.mjs <event.json>` (no redeploy needed for new events). Give the user:
 - guest link `SITE_URL/<slug>` (to share in WhatsApp)
 - host link `SITE_URL/h/<slug>/<token>`: private RSVP list + delete wishes. Tell them not to forward it.
+If the Supabase database was created before RSVPs had party size / "from another city" / comment, run `migrations/001-rsvp-details.sql` once in the Supabase SQL editor first.
 Re-running publish updates the event and keeps the same host token (`--new-token` rotates it).
 
 ## 5. After publishing check

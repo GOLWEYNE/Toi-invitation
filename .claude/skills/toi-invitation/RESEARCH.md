@@ -24,12 +24,13 @@ These notes are **ideas and patterns only**. Never copy their text, images, orna
 - ✓ Hosts (той иелері)
 - ✓ RSVP, wishes wall, private host page
 - ✓ Music that starts after the first tap, kk/ru toggle
-- ✗ **Program / schedule** (e.g. 17:00 guests arrive, 18:00 start, 21:00 cake)
-- ✗ **Dress code** with colour swatches
-- ✗ **"Add to calendar"** button (.ics / Google)
-- ✗ **"Гостей собираем" time** separate from start time (сбор гостей 17:00 / начало 18:00)
-- ✗ RSVP extras: **number of people** (+/- stepper), **"coming from another city"** checkbox, **comment to host**
-- ✗ Host page: **totals** (coming people, from other cities, not coming, answers) + **filters** + **download Excel/CSV**
+- ✓ **Program / schedule** (e.g. 17:00 guests arrive, 18:00 start, 21:00 cake)
+- ✓ **Dress code** with colour swatches
+- ✓ **"Add to calendar"** button (.ics / Google)
+- ✓ **"Гостей собираем" time** separate from start time (сбор гостей 17:00 / начало 18:00)
+- ✓ RSVP extras: **number of people** (+/- stepper), **"coming from another city"** checkbox, **comment to host**
+- ✓ Host page totals (coming people, from other cities, not coming, answers)
+- ✗ Host page **filters** + **download Excel/CSV**
 - ✗ Map preview inside the page (not just a button)
 - ✗ Photo gallery / second photo
 
@@ -50,7 +51,7 @@ These notes are **ideas and patterns only**. Never copy their text, images, orna
 - WhatsApp preview (title + photo) matters a lot.
 
 ## Ideas to build next (priority order)
-1. Program/schedule + dress code + "add to calendar" + guest arrival time (optional fields)
-2. RSVP: number of people, from another city, comment; host page totals + CSV download
+1. ~~Program, dress code, add to calendar, arrival time~~ (done)
+2. ~~RSVP party size, from another city, comment; host totals~~ (done); still to do: CSV download + filters
 3. More themes: ұлттық өрнек (ornament), floral classic, modern minimal
 4. Ас type with a calm, respectful layout

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { EventData, Lang, Wish } from "@/lib/types";
 import { startsAt } from "@/lib/types";
+import { googleCalendarUrl, icsDataUrl } from "@/lib/calendar";
 import { longDate, monthTitle, parts, shortDate, t, TYPE_LABEL, ui, WEEKDAYS_SHORT } from "@/lib/i18n";
 import { Corner, Divider, HornPair, Rosette, StarField } from "./Ornaments";
 import { RsvpForm, WishesBox } from "./Forms";
@@ -117,8 +118,20 @@ export default function Invitation({ event: e, wishes, initialLang, past }: Prop
         {/* 4. Date */}
         <Section title={L("when")}>
           <p className="font-display text-2xl font-semibold">{longDate(e.date, lang)}</p>
-          <p className="mt-1 text-muted">{L("timeAt")} <b className="text-ink">{e.time}</b></p>
+          {e.gather_time ? (
+            <div className="mx-auto mt-4 grid max-w-[280px] grid-cols-2 gap-2" data-testid="times">
+              {([["gather", e.gather_time], ["start", e.time]] as const).map(([k, v]) => (
+                <div key={k} className="rounded-2xl border border-line px-2 py-3">
+                  <div className="font-body text-2xl font-semibold text-accent tabular-nums">{v}</div>
+                  <div className="text-xs text-muted">{L(k)}</div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-1 text-muted">{L("timeAt")} <b className="text-ink">{e.time}</b></p>
+          )}
           <Calendar date={e.date} lang={lang} />
+          {!past && <AddToCalendar e={e} title={`${e.names} · ${type}`} lang={lang} />}
         </Section>
 
         {/* 5. Venue */}
@@ -131,6 +144,36 @@ export default function Invitation({ event: e, wishes, initialLang, past }: Prop
             {L("map")}
           </a>
         </Section>
+
+        {/* 5a. Program (optional) */}
+        {!!e.program?.length && (
+          <Section title={L("program")}>
+            <ol className="mx-auto max-w-[320px] text-left" data-testid="program">
+              {e.program.map((p, i) => (
+                <li key={i} className="relative flex gap-4 pb-5 last:pb-0">
+                  {i < e.program!.length - 1 && <span aria-hidden className="absolute top-5 bottom-0 left-[4.61rem] w-px bg-[var(--line)]" />}
+                  <span className="w-[3.3rem] shrink-0 text-right font-body text-base font-semibold text-accent tabular-nums">{p.time}</span>
+                  <span aria-hidden className="relative z-[1] mt-[0.45rem] h-2.5 w-2.5 shrink-0 rotate-45 border border-accent bg-[var(--card)]" />
+                  <span className="leading-snug">{t(p.text, lang)}</span>
+                </li>
+              ))}
+            </ol>
+          </Section>
+        )}
+
+        {/* 5b. Dress code (optional) */}
+        {e.dress_code && (
+          <Section title={L("dress")}>
+            <p className="leading-relaxed whitespace-pre-line">{t(e.dress_code.text, lang)}</p>
+            {!!e.dress_code.colors?.length && (
+              <div className="mt-5 flex flex-wrap justify-center gap-3" data-testid="dress-colors">
+                {e.dress_code.colors.map((c) => (
+                  <span key={c} className="h-11 w-11 rounded-full border-2 border-[var(--line)] shadow-inner" style={{ background: c }} title={c} />
+                ))}
+              </div>
+            )}
+          </Section>
+        )}
 
         {/* 6. Wishes */}
         <Section title={L("wishes")}>
@@ -166,6 +209,19 @@ function Section({ title, children }: { title?: string; children: React.ReactNod
         {children}
       </div>
     </section>
+  );
+}
+
+function AddToCalendar({ e, title, lang }: { e: EventData; title: string; lang: Lang }) {
+  const link = "inline-flex items-center justify-center gap-2 rounded-full border border-accent px-4 py-2.5 text-sm font-semibold text-accent active:scale-95";
+  return (
+    <div className="mt-6" data-testid="add-calendar">
+      <p className="mb-3 text-sm tracking-widest text-muted uppercase">{ui("addCal", lang)}</p>
+      <div className="grid grid-cols-2 gap-2">
+        <a className={link} href={googleCalendarUrl(e, title)} target="_blank" rel="noopener noreferrer">{ui("calGoogle", lang)}</a>
+        <a className={link} href={icsDataUrl(e, title)} download={`${e.slug}.ics`}>{ui("calApple", lang)}</a>
+      </div>
+    </div>
   );
 }
 

@@ -24,6 +24,15 @@
     },
     "hosts": { "$ref": "#/$defs/text" },
     "thank_you": { "$ref": "#/$defs/text", "description": "Optional. Shown after the event instead of the countdown." },
+    "gather_time": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$", "description": "Optional. When guests arrive (before `time`), e.g. 17:00" },
+    "program": {
+      "type": "array", "maxItems": 12, "description": "Optional schedule shown as a timeline",
+      "items": { "type": "object", "required": ["time", "text"], "properties": { "time": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" }, "text": { "$ref": "#/$defs/text" } } }
+    },
+    "dress_code": {
+      "type": "object", "required": ["text"], "description": "Optional dress code with up to 6 colour dots",
+      "properties": { "text": { "$ref": "#/$defs/text" }, "colors": { "type": "array", "maxItems": 6, "items": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" } } }
+    },
     "photo": { "type": "string", "description": "Local path (relative to the event file): jpg/png/webp, the user's own." },
     "music": { "type": "string", "description": "Local path: mp3/m4a/ogg/wav the user has the right to use." }
   },
