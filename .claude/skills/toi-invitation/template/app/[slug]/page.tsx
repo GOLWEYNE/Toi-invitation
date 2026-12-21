@@ -5,6 +5,7 @@ import Invitation from "@/components/Invitation";
 import { getEvent, listWishes } from "@/lib/store";
 import { longDate, t, TYPE_LABEL } from "@/lib/i18n";
 import { startsAt, type Lang } from "@/lib/types";
+import { isVip } from "@/lib/themes";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ lang?: string }> };
 
@@ -16,11 +17,13 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const lang: Lang = l === "ru" && e.languages.includes("ru") ? "ru" : "kk";
   const title = `${e.names} · ${t(TYPE_LABEL[e.type], lang)}`;
   const description = `${longDate(e.date, lang)}, ${e.time} · ${e.venue.name}`;
+  // Link preview picture: the photo; for VIP without a photo, the scene (small built-in version if not custom)
+  const pic = e.photo || (isVip(e.theme) ? e.scene || `/vip/${e.theme}-thumb.jpg` : undefined);
   return {
     title,
     description,
-    openGraph: { title, description, type: "website", locale: lang === "ru" ? "ru_RU" : "kk_KZ", ...(e.photo && { images: [{ url: e.photo, alt: e.names }] }) },
-    twitter: { card: e.photo ? "summary_large_image" : "summary", title, description, ...(e.photo && { images: [e.photo] }) },
+    openGraph: { title, description, type: "website", locale: lang === "ru" ? "ru_RU" : "kk_KZ", ...(pic && { images: [{ url: pic, alt: e.names }] }) },
+    twitter: { card: pic ? "summary_large_image" : "summary", title, description, ...(pic && { images: [pic] }) },
   };
 }
 

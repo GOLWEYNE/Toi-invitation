@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DEMO_TYPES } from "@/lib/demo";
 import { t, TYPE_LABEL } from "@/lib/i18n";
-import { THEME_IDS, THEMES, themesFor } from "@/lib/themes";
+import { isVip, THEME_IDS, THEMES, themesFor } from "@/lib/themes";
 import type { EventType, Lang, Theme } from "@/lib/types";
 
 // Public catalogue: pick an event, see the designs made for it (live phone previews).
@@ -18,6 +18,11 @@ const TX = {
   },
   best: { kk: "Осы тойға ұсынылатын дизайндар", ru: "Рекомендуемые дизайны" },
   other: { kk: "Басқа дизайндар", ru: "Другие дизайны" },
+  vip: { kk: "VIP дизайндар", ru: "VIP-дизайны" },
+  vipLead: {
+    kk: "Толық экранды AI-сурет, киіз үй есігі ашылатын кіріспе, алтын жазу. Қаласаңыз, сурет тек сіздің тойыңызға арнайы салынады.",
+    ru: "Картина на весь экран, созданная ИИ, вступление с открывающимися дверями юрты, золотые надписи. По желанию картину нарисуем специально для вашего праздника.",
+  },
   code: { kk: "Тапсырыс коды", ru: "Код для заказа" },
   asNote: {
     kk: "Асқа тек сабырлы, байсалды дизайндар ұсынылады: мерекелік анимация, шарлар мен гүлдер жоқ.",
@@ -29,8 +34,10 @@ export default async function Catalogue({ searchParams }: Props) {
   const { type: tp, lang: l } = await searchParams;
   const lang: Lang = l === "ru" ? "ru" : "kk";
   const type: EventType = DEMO_TYPES.includes(tp as EventType) ? (tp as EventType) : "wedding";
-  const best = themesFor(type);
-  const other = type === "as" ? [] : THEME_IDS.filter((id) => !best.includes(id) && id !== "tynysh");
+  const fit = themesFor(type);
+  const best = fit.filter((id) => !isVip(id));
+  const vip = fit.filter(isVip);
+  const other = type === "as" ? [] : THEME_IDS.filter((id) => !fit.includes(id) && !isVip(id) && id !== "tynysh");
   const q = (o: { type?: EventType; lang?: Lang }) => {
     const p = new URLSearchParams({ type: o.type ?? type, ...((o.lang ?? lang) === "ru" ? { lang: "ru" } : {}) });
     return `/templates?${p}`;
@@ -63,6 +70,11 @@ export default async function Catalogue({ searchParams }: Props) {
 
         {type === "as" && <p className="mt-6 max-w-2xl rounded-2xl border border-[#d9ccb8] bg-white/60 p-4 text-sm text-[#6d5f55]">{t(TX.asNote, lang)}</p>}
 
+        {vip.length > 0 && (
+          <section id="vip" className="mt-10 rounded-[32px] bg-[#1d1712] px-5 pt-2 pb-8 text-[#f6ead2]">
+            <Group title={`✦ ${t(TX.vip, lang)}`} lead={t(TX.vipLead, lang)} type={type} themes={vip} lang={lang} codeLabel={t(TX.code, lang)} dark />
+          </section>
+        )}
         <Group title={t(TX.best, lang)} type={type} themes={best} lang={lang} codeLabel={t(TX.code, lang)} />
         {other.length > 0 && <Group title={t(TX.other, lang)} type={type} themes={other} lang={lang} codeLabel={t(TX.code, lang)} />}
       </div>
@@ -70,10 +82,13 @@ export default async function Catalogue({ searchParams }: Props) {
   );
 }
 
-function Group({ title, type, themes, lang, codeLabel }: { title: string; type: EventType; themes: Theme[]; lang: Lang; codeLabel: string }) {
+function Group({ title, lead, type, themes, lang, codeLabel, dark = false }:
+  { title: string; lead?: string; type: EventType; themes: Theme[]; lang: Lang; codeLabel: string; dark?: boolean }) {
+  const sub = dark ? "text-[#cbb894]" : "text-[#6d5f55]";
   return (
     <section className="mt-10">
-      <h2 className="mb-5 font-display text-2xl font-semibold">{title}</h2>
+      <h2 className={`font-display text-2xl font-semibold ${lead ? "mb-2" : "mb-5"}`}>{title}</h2>
+      {lead && <p className={`mb-6 max-w-2xl text-sm leading-relaxed ${sub}`}>{lead}</p>}
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(234px,1fr))] justify-items-center gap-x-5 gap-y-8">
         {themes.map((id) => {
           const th = THEMES[id];
@@ -88,13 +103,13 @@ function Group({ title, type, themes, lang, codeLabel }: { title: string; type: 
                 <div className="mt-3 flex items-start justify-between gap-2">
                   <div>
                     <p className="font-display text-xl font-semibold">{t(th.name, lang)}</p>
-                    <p className="text-sm leading-snug text-[#6d5f55]">{t(th.about, lang)}</p>
+                    <p className={`text-sm leading-snug ${sub}`}>{t(th.about, lang)}</p>
                   </div>
                   <span className="mt-1 flex shrink-0" aria-hidden>
-                    {th.swatch.map((c) => <i key={c} className="-ml-1.5 h-4 w-4 rounded-full border-2 border-[#f6f1e8]" style={{ background: c }} />)}
+                    {th.swatch.map((c) => <i key={c} className={`-ml-1.5 h-4 w-4 rounded-full border-2 ${dark ? "border-[#1d1712]" : "border-[#f6f1e8]"}`} style={{ background: c }} />)}
                   </span>
                 </div>
-                <p className="mt-1 font-mono text-xs text-[#9a8c7f]">{codeLabel}: {id}</p>
+                <p className={`mt-1 font-mono text-xs ${dark ? "text-[#a8977a]" : "text-[#9a8c7f]"}`}>{codeLabel}: {id}</p>
               </Link>
             </li>
           );

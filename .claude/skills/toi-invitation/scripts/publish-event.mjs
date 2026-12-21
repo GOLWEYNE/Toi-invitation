@@ -63,7 +63,7 @@ async function putMedia(key) {
 const token = () => crypto.randomBytes(18).toString("base64url");
 
 async function main() {
-  const data = { ...ev, utc_offset: ev.utc_offset ?? "+05:00", photo: await putMedia("photo"), music: await putMedia("music") };
+  const data = { ...ev, utc_offset: ev.utc_offset ?? "+05:00", photo: await putMedia("photo"), music: await putMedia("music"), scene: await putMedia("scene") };
   let hostToken;
   if (SB) {
     const h = { Authorization: `Bearer ${KEY}`, apikey: KEY, "Content-Type": "application/json" };

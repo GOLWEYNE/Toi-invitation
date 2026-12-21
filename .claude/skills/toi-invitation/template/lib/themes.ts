@@ -9,6 +9,10 @@ export interface ThemeInfo {
   suits: EventType[];
   /** Swatches for the catalogue card: background, accent, second accent, envelope. */
   swatch: [string, string, string, string];
+  /** VIP design: full-screen AI-painted scene, yurt-door opening, gold foil. */
+  vip?: boolean;
+  /** No festive motion (calm designs). */
+  still?: boolean;
 }
 
 export const THEMES: Record<Theme, ThemeInfo> = {
@@ -59,6 +63,44 @@ export const THEMES: Record<Theme, ThemeInfo> = {
     about: { kk: "Сабырлы, байсалды, анимациясыз: асқа арналған", ru: "Спокойный и сдержанный, без анимаций: для аса" },
     suits: ["as"],
     swatch: ["#f3f1ec", "#8a7a55", "#3f5a52", "#27382f"],
+    still: true,
+  },
+  // ---------- VIP: built around a full-screen AI-painted scene (public/vip/<id>.webp) ----------
+  saray: {
+    name: { kk: "Сарай", ru: "Сарай" },
+    about: { kk: "VIP · Зүмірет пен алтын, салтанатты киіз үй ішкі көрінісі", ru: "VIP · Изумруд и золото, парадная юрта изнутри" },
+    suits: ["wedding", "qyz_uzatu", "kudalyq", "mereitoi", "syrga_salu", "sundet"],
+    swatch: ["#08231a", "#e0b75a", "#f6e2a8", "#0f3a2b"],
+    vip: true,
+  },
+  batyr: {
+    name: { kk: "Батыр", ru: "Батыр" },
+    about: { kk: "VIP · Алтын дала, ақ тұлпар мен қыран", ru: "VIP · Золотая степь, белый конь и беркут" },
+    suits: ["sundet", "mereitoi", "tusaukeser", "tugan_kun"],
+    swatch: ["#2b1a0c", "#e9b45a", "#fbe3b0", "#6b3f17"],
+    vip: true,
+  },
+  gulzar: {
+    name: { kk: "Гүлзар", ru: "Гульзар" },
+    about: { kk: "VIP · Пиондар, жібек пен алтын жапырақ", ru: "VIP · Пионы, шёлк и сусальное золото" },
+    suits: ["wedding", "qyz_uzatu", "syrga_salu", "tugan_kun", "kudalyq", "besik_toi"],
+    swatch: ["#fbf5ee", "#b98a4a", "#d98f9c", "#7a5a3a"],
+    vip: true,
+  },
+  ayly: {
+    name: { kk: "Айлы түн", ru: "Лунная ночь" },
+    about: { kk: "VIP · Ай, жұлдыздар және түнгі дала", ru: "VIP · Луна, звёзды и ночная степь" },
+    suits: ["besik_toi", "tusaukeser", "tugan_kun", "wedding", "mereitoi"],
+    swatch: ["#0a1430", "#e6ecf7", "#f2d38a", "#16295a"],
+    vip: true,
+  },
+  mangi: {
+    name: { kk: "Мәңгі", ru: "Мәңгі" },
+    about: { kk: "VIP · Таңғы тұманды дала, сабырлы: асқа арналған", ru: "VIP · Туманная степь на рассвете, спокойно: для аса" },
+    suits: ["as"],
+    swatch: ["#e6e8e2", "#7d7356", "#4a5a52", "#2f3a35"],
+    vip: true,
+    still: true,
   },
 };
 
@@ -69,4 +111,9 @@ export const themesFor = (type: EventType) =>
   THEME_IDS.filter((id) => THEMES[id].suits.includes(type)).sort((a, b) => THEMES[a].suits.indexOf(type) - THEMES[b].suits.indexOf(type));
 
 /** Festive designs are not allowed for an ас. */
-export const AS_THEMES: Theme[] = ["tynysh", "aq"];
+export const AS_THEMES: Theme[] = ["tynysh", "aq", "mangi"];
+
+export const isVip = (th: Theme) => !!THEMES[th].vip;
+/** The scene behind a VIP page: the order's own AI art, else the design's built-in one. */
+export const sceneFor = (th: Theme, own?: string) => own || `/vip/${th}.webp`;
+

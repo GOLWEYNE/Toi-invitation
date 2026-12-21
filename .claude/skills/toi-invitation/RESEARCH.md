@@ -67,3 +67,11 @@ General patterns only; nothing copied.
 - Designs come with and without a photo. → `photo` is now optional (cover shows the ornament).
 - Tiers: free (limited guests, ad banner, catalogue music), ~4 500 ₸ (animated envelope, own music, add-to-calendar, personal guest links), ~10 000 ₸ (done-for-you by their team).
   Ideas not built yet: personal per-guest links (`?to=<name>`), guest answer "thinking" (Ойланып жүрмін) as a third RSVP option.
+
+## shaqyru.kz (looked at 2026-12-21, ideas only)
+- Three formats, priced by format, not by quality: site invitation (one price for all, ~6 900 ₸), video invitation (~4 900 ₸), picture invitation (cheap self-service editor, or a manager makes it for ~2.5× more).
+- **No VIP / premium tier.** That gap is why we added VIP designs (AI-painted scene, yurt-door opening, gold lettering, optional per-order art): something they don't sell.
+- Categories also include combined events (сүндет + тұсаукесер, мерейтой + сүндет, үйлену + бесік), шілдехана and 1 жас той (video only). Ideas for later.
+- Their site page: names over a hero picture, music toggle, programme, venue + 2GIS, RSVP (attending / with spouse / not), countdown, wishes carousel with a "read all" page, order-via-WhatsApp button. We already have all of these, plus calendar buttons, dress code, kk/ru and the private host page.
+- Ordering is by WhatsApp or a Telegram bot; delivery time isn't stated. Idea: state ours ("standard same day, VIP 1-2 days").
+- Ideas for later (our own versions): a music library to pick from, video invitations, combined-event types, a guest notice line (e.g. "no children's area this evening").

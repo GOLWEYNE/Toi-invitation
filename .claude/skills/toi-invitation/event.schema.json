@@ -6,7 +6,7 @@
   "properties": {
     "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,40}$", "description": "Short link: /<slug>" },
     "type": { "enum": ["wedding", "sundet", "mereitoi", "qyz_uzatu", "tusaukeser", "besik_toi", "syrga_salu", "kudalyq", "tugan_kun", "as"], "description": "Event kind. See DESIGN.md for the design and wording each one needs." },
-    "theme": { "enum": ["altyn", "aspan", "ornek", "gul", "aq", "dala", "balapan", "tynysh"], "description": "Design. Pick one DESIGN.md recommends for the type; an ас must use tynysh (or aq)." },
+    "theme": { "enum": ["altyn", "aspan", "ornek", "gul", "aq", "dala", "balapan", "tynysh", "saray", "batyr", "gulzar", "ayly", "mangi"], "description": "Design. Pick one DESIGN.md recommends for the type; an ас must use tynysh, mangi (VIP) or aq. saray/batyr/gulzar/ayly/mangi are VIP designs." },
     "languages": { "type": "array", "items": { "enum": ["kk", "ru"] }, "description": "Must include kk. Add ru for a Russian toggle." },
     "names": { "type": "string", "maxLength": 60, "description": "Shown on the cover, e.g. 'Аружан & Дәурен' or 'Нұрасыл'" },
     "date": { "type": "string", "format": "date", "description": "YYYY-MM-DD" },
@@ -34,6 +34,7 @@
       "properties": { "text": { "$ref": "#/$defs/text" }, "colors": { "type": "array", "maxItems": 6, "items": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" } } }
     },
     "photo": { "type": "string", "description": "Optional. Local path (relative to the event file): jpg/png/webp, the user's own. Without it the cover shows the design's ornament." },
+    "scene": { "type": "string", "description": "VIP only, optional. Local path to this order's own AI-painted full-screen scene (9:16, webp/jpg, ~900x1600, under 400 KB). Without it the VIP design's built-in scene is used." },
     "music": { "type": "string", "description": "Optional. Local path: mp3/m4a/ogg/wav the user has the right to use. Usually none for an ас." }
   },
   "$defs": {
