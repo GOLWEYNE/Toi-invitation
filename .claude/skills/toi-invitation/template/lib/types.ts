@@ -1,7 +1,9 @@
 export type Lang = "kk" | "ru";
 export type Text = { kk: string; ru?: string };
 export type EventType = "wedding" | "sundet" | "mereitoi" | "qyz_uzatu" | "tusaukeser" | "besik_toi" | "syrga_salu" | "kudalyq" | "tugan_kun" | "as";
-export type Theme = "altyn" | "aspan" | "ornek" | "gul" | "aq" | "dala" | "balapan" | "tynysh";
+export type Theme = "altyn" | "aspan" | "ornek" | "gul" | "aq" | "dala" | "balapan" | "tynysh"
+  // VIP designs: a full-screen AI-painted scene behind the page
+  | "saray" | "batyr" | "gulzar" | "ayly" | "mangi";
 export type RsvpStatus = "yes" | "yes_spouse" | "no";
 
 export interface EventData {
@@ -22,6 +24,7 @@ export interface EventData {
   dress_code?: { text: Text; colors?: string[] };
   photo?: string; // URL; without it the cover shows the theme's ornament instead
   music?: string; // URL; optional (ас is usually without music)
+  scene?: string; // VIP only: URL of this order's own AI-painted scene; without it the design's built-in scene is used
 }
 
 export interface EventRow { id: string; slug: string; host_token: string; data: EventData }

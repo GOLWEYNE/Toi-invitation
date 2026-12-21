@@ -7,7 +7,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const TYPES = ["wedding", "sundet", "mereitoi", "qyz_uzatu", "tusaukeser", "besik_toi", "syrga_salu", "kudalyq", "tugan_kun", "as"];
-const THEMES = ["altyn", "aspan", "ornek", "gul", "aq", "dala", "balapan", "tynysh"];
+const THEMES = ["altyn", "aspan", "ornek", "gul", "aq", "dala", "balapan", "tynysh", "saray", "batyr", "gulzar", "ayly", "mangi"];
+const VIP = ["saray", "batyr", "gulzar", "ayly", "mangi"]; // full-screen AI scene designs
 // Which designs suit which event (same as template/lib/themes.ts and DESIGN.md).
 const SUITS = {
   altyn: ["wedding", "mereitoi", "kudalyq", "syrga_salu", "qyz_uzatu"],
@@ -18,6 +19,11 @@ const SUITS = {
   dala: ["sundet", "tusaukeser", "mereitoi", "kudalyq"],
   balapan: ["tusaukeser", "besik_toi", "tugan_kun", "sundet"],
   tynysh: ["as"],
+  saray: ["wedding", "qyz_uzatu", "kudalyq", "mereitoi", "syrga_salu", "sundet"],
+  batyr: ["sundet", "mereitoi", "tusaukeser", "tugan_kun"],
+  gulzar: ["wedding", "qyz_uzatu", "syrga_salu", "tugan_kun", "kudalyq", "besik_toi"],
+  ayly: ["besik_toi", "tusaukeser", "tugan_kun", "wedding", "mereitoi"],
+  mangi: ["as"],
 };
 const RESERVED = ["templates", "api", "h"]; // app routes, can't be invitation links
 const PHOTO_EXT = [".jpg", ".jpeg", ".png", ".webp"];
@@ -31,14 +37,14 @@ export function validateEvent(ev, baseDir = process.cwd()) {
 
   if (!ev || typeof ev !== "object") return { errors: ["File is not a JSON object"], warnings };
 
-  const known = ["slug","type","theme","languages","names","date","time","utc_offset","greeting","venue","hosts","thank_you","photo","music","gather_time","program","dress_code"];
+  const known = ["slug","type","theme","languages","names","date","time","utc_offset","greeting","venue","hosts","thank_you","photo","music","scene","gather_time","program","dress_code"];
   for (const k of Object.keys(ev)) if (!known.includes(k)) warn(`Unknown field "${k}" (ignored)`);
 
   if (!/^[a-z0-9][a-z0-9-]{2,40}$/.test(ev.slug ?? "")) err("slug: 3-41 chars, lowercase latin letters, digits, dashes (e.g. aruzhan-dauren)");
   else if (RESERVED.includes(ev.slug) || ev.slug.startsWith("demo-")) err(`slug: "${ev.slug}" is reserved, pick another`);
   if (!TYPES.includes(ev.type)) err(`type: one of ${TYPES.join(", ")}`);
   if (!THEMES.includes(ev.theme)) err(`theme: one of ${THEMES.join(", ")}`);
-  else if (ev.type === "as" && !SUITS[ev.theme].includes("as")) err('theme: for an ас use a calm design: "tynysh" (or "aq"). Festive designs are not appropriate');
+  else if (ev.type === "as" && !SUITS[ev.theme].includes("as")) err('theme: for an ас use a calm design: "tynysh", "mangi" (VIP) or "aq". Festive designs are not appropriate');
   else if (TYPES.includes(ev.type) && !SUITS[ev.theme].includes(ev.type)) {
     const fit = THEMES.filter((t) => SUITS[t].includes(ev.type)).join(", ");
     warn(`theme: "${ev.theme}" isn't one of the designs made for ${ev.type} (${fit}). Fine if the user chose it`);
@@ -150,6 +156,8 @@ export function validateEvent(ev, baseDir = process.cwd()) {
   };
   media("photo", PHOTO_EXT, 5, 0.6); // WhatsApp previews are unreliable above ~600 KB
   media("music", MUSIC_EXT, 15, 6);
+  media("scene", PHOTO_EXT, 3, 0.4); // full-screen background: compress to ~900x1600 webp
+  if (ev.scene && !VIP.includes(ev.theme)) warn(`scene: only VIP designs (${VIP.join(", ")}) show a scene; it is ignored for "${ev.theme}"`);
   if (!ev.photo) warn("photo: none, the cover shows the design's ornament instead (and the WhatsApp preview has no picture)");
   if (!ev.music && ev.type !== "as") warn("music: none, the page will be silent (no music button)");
 

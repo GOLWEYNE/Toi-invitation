@@ -5,21 +5,45 @@ import { createContext, useContext } from "react";
 import type { Theme } from "@/lib/types";
 import {
   Balloon, Balloons, Band, Blossom, Corner, Divider, Heart, HornPair, LineDivider, OrnamentField, Petals,
-  QuietDivider, Rosette, Sprig, StarField, Steppe, Sun, Yurt,
+  QuietDivider, Rosette, Sprig, Star, StarField, Steppe, Sun, Yurt,
 } from "./Ornaments";
+import { isVip, sceneFor, THEMES } from "@/lib/themes";
 
 export const ThemeCtx = createContext<Theme>("altyn");
 const useTheme = () => useContext(ThemeCtx);
 
-/** Fixed layer behind the page. */
-export function Backdrop() {
+/** Fixed layer behind the page. VIP designs: the AI-painted scene (the order's own, or the built-in one). */
+export function Backdrop({ scene }: { scene?: string }) {
   const th = useTheme();
+  if (isVip(th))
+    return (
+      <>
+        <div className="vip-scene" aria-hidden>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={sceneFor(th, scene)} alt="" />
+        </div>
+        <div className="vip-veil" aria-hidden />
+        {!THEMES[th].still && <Sparks />}
+      </>
+    );
   if (th === "aspan") return <StarField />;
   if (th === "ornek") return <OrnamentField />;
   if (th === "gul") return <Petals />;
   if (th === "dala") return <Steppe />;
   if (th === "balapan") return <Balloons />;
   return null; // aq, altyn, tynysh: calm background
+}
+
+/** Gold sparks drifting up (fixed positions so server and client render the same). */
+const SPARKS = [[6, 0, 5], [14, 3.5, 3], [23, 7, 4], [31, 1.5, 6], [40, 9, 3], [48, 4.5, 5], [57, 11, 4], [65, 2.5, 3], [72, 6.5, 6], [80, 10, 4], [88, 1, 5], [95, 8, 3]];
+export function Sparks() {
+  return (
+    <div className="pointer-events-none fixed inset-0 z-[1] overflow-hidden" aria-hidden>
+      {SPARKS.map(([x, delay, size], i) => (
+        <span key={i} className="spark" style={{ left: `${x}%`, width: size, height: size, animationDelay: `${delay}s`, animationDuration: `${12 + (i % 4) * 2}s` }} />
+      ))}
+    </div>
+  );
 }
 
 const flank = (mark: React.ReactNode, className: string) => (
@@ -37,6 +61,8 @@ export function ThemedDivider({ className = "" }: { className?: string }) {
   if (th === "gul") return flank(<Blossom className="orn-sway h-7 w-7" />, className);
   if (th === "dala") return flank(<Sun className="sun-turn h-8 w-8" />, className);
   if (th === "balapan") return flank(<Heart className="beat h-6 w-6 text-accent2" />, className);
+  if (th === "mangi") return <QuietDivider className={className} />;
+  if (isVip(th)) return flank(<Mark className="h-6 w-6" />, className);
   return <Divider className={className} />;
 }
 
@@ -51,6 +77,8 @@ export function Card({ children }: { children: React.ReactNode }) {
         <Band className="rotate-180 text-accent" />
       </div>
     );
+  if (isVip(th))
+    return <div className="vip-card rounded-[28px] border border-line bg-card px-6 py-9 shadow-xl backdrop-blur-md">{children}</div>;
   const shape =
     th === "aq" ? "rounded-none border-line bg-card px-6 py-10"
     : th === "tynysh" ? "rounded-2xl border-line bg-card px-6 py-9"
@@ -62,7 +90,7 @@ export function Card({ children }: { children: React.ReactNode }) {
 /** Corner ornaments on the cover. */
 export function CoverCorners() {
   const th = useTheme();
-  if (th === "aq" || th === "tynysh" || th === "dala") return null;
+  if (th === "aq" || th === "tynysh" || th === "dala" || isVip(th)) return null;
   if (th === "gul")
     return (
       <>
@@ -88,7 +116,10 @@ export function CoverCorners() {
 /** Theme mark used where there is no photo, on the seal, music button and footer. */
 function Mark({ className = "" }: { className?: string }) {
   const th = useTheme();
-  if (th === "gul") return <Blossom className={className} />;
+  if (th === "batyr") return <Sun className={className} />;
+  if (th === "ayly") return <Star className={className} />;
+  if (th === "mangi") return <HornPair className={className} />;
+  if (th === "gul" || th === "gulzar") return <Blossom className={className} />;
   if (th === "dala") return <Sun className={className} />;
   if (th === "balapan") return <Heart className={className} />;
   if (th === "tynysh") return <HornPair className={className} />;
@@ -98,6 +129,17 @@ function Mark({ className = "" }: { className?: string }) {
 /** Cover photo with the frame that suits the theme. Without a photo the frame holds the theme's ornament. */
 export function CoverPhoto({ src, alt }: { src?: string; alt: string }) {
   const th = useTheme();
+  // VIP: the scene is the art; a photo, if given, sits in a gold oval frame
+  if (isVip(th))
+    return src ? (
+      <div className="float relative mt-10 mb-7 w-[62%]">
+        <span aria-hidden className="absolute -inset-2.5 rounded-[50%] border border-[var(--accent)] opacity-70" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt={alt} className="relative aspect-[3/4] w-full rounded-[50%] border-[5px] border-[var(--accent)] object-cover shadow-2xl" />
+      </div>
+    ) : (
+      <div className="h-[30vh]" data-testid="no-photo" />
+    );
   const pic = (cls: string) =>
     src ? (
       // eslint-disable-next-line @next/next/no-img-element
@@ -161,6 +203,7 @@ const initials = (names: string) =>
 
 export function SealMark({ names }: { names: string }) {
   const th = useTheme();
+  if (isVip(th) && th !== "mangi") return <span className="font-display text-3xl font-semibold tracking-widest text-[#4a2f0c]">{initials(names)}</span>;
   if (th === "aq") return <span className="font-display text-2xl font-semibold tracking-widest text-[var(--env2)]">{initials(names)}</span>;
   if (th === "gul") return <Blossom className="h-14 w-14 text-[var(--env2)]" />;
   const size = th === "balapan" ? "h-11 w-11" : th === "dala" || th === "tynysh" ? "h-14 w-14" : "h-16 w-16";
@@ -169,7 +212,7 @@ export function SealMark({ names }: { names: string }) {
 
 export function MusicIcon({ playing }: { playing: boolean }) {
   const th = useTheme();
-  if (th === "aq" || th === "tynysh")
+  if (th === "aq" || th === "tynysh" || th === "mangi")
     return (
       <svg viewBox="0 0 24 24" className={`h-6 w-6 ${playing ? "" : "opacity-50"}`} fill="currentColor" aria-hidden>
         <path d="M9 17.5a2.5 2.5 0 1 1-2-2.45V5l11-2v11.5a2.5 2.5 0 1 1-2-2.45V6.4L9 7.7v9.8Z" />
@@ -182,7 +225,8 @@ export function MusicIcon({ playing }: { playing: boolean }) {
 export function FooterMark() {
   const th = useTheme();
   if (th === "aq") return <LineDivider />;
-  if (th === "tynysh") return <QuietDivider />;
+  if (th === "tynysh" || th === "mangi") return <QuietDivider />;
+  if (isVip(th)) return <Mark className="spin-slow h-14 w-14 opacity-80" />;
   if (th === "gul") return <Sprig className="h-20 w-20" />;
   if (th === "dala") return <Yurt className="h-14 w-20 text-[var(--accent2)] opacity-80" />;
   if (th === "balapan") return <Balloon className="float h-24 w-10" />;

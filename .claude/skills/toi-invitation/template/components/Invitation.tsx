@@ -4,17 +4,19 @@ import type { EventData, Lang, Wish } from "@/lib/types";
 import { startsAt } from "@/lib/types";
 import { googleCalendarUrl, icsDataUrl } from "@/lib/calendar";
 import { longDate, monthTitle, parts, shortDate, t, TYPE_LABEL, ui, WEEKDAYS_SHORT } from "@/lib/i18n";
-import { HornPair } from "./Ornaments";
+import { HornPair, Rosette } from "./Ornaments";
+import { isVip, sceneFor } from "@/lib/themes";
 import { Backdrop, Card, Trim, CoverCorners, CoverPhoto, FooterMark, MusicIcon, SealMark, ThemeCtx, ThemedDivider } from "./Decor";
 import { RsvpForm, WishesBox } from "./Forms";
 
 /** demo: catalogue preview with sample data (forms don't send anything). */
-type Props = { event: EventData; wishes: Wish[]; initialLang: Lang; past: boolean; demo?: boolean };
+/** startOpen: skip the opening (catalogue cards show the cover). */
+type Props = { event: EventData; wishes: Wish[]; initialLang: Lang; past: boolean; demo?: boolean; startOpen?: boolean };
 
-export default function Invitation({ event: e, wishes, initialLang, past, demo = false }: Props) {
+export default function Invitation({ event: e, wishes, initialLang, past, demo = false, startOpen = false }: Props) {
   const [lang, setLang] = useState<Lang>(initialLang);
-  const [opening, setOpening] = useState(false);
-  const [opened, setOpened] = useState(false);
+  const [opening, setOpening] = useState(startOpen);
+  const [opened, setOpened] = useState(startOpen);
   const [playing, setPlaying] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
   const L = (k: Parameters<typeof ui>[0]) => ui(k, lang, e.type);
@@ -47,12 +49,13 @@ export default function Invitation({ event: e, wishes, initialLang, past, demo =
   }
 
   const type = t(TYPE_LABEL[e.type], lang);
+  const vip = isVip(e.theme);
 
   return (
     <ThemeCtx.Provider value={e.theme}>
     <div data-theme={e.theme} className="page-bg relative min-h-dvh overflow-x-hidden font-body text-ink">
       {e.music && <audio ref={audio} src={e.music} loop preload="auto" />}
-      <Backdrop />
+      <Backdrop scene={e.scene} />
 
       {e.languages.includes("ru") && (
         <div className="fixed top-3 right-3 z-[60] flex overflow-hidden rounded-full border border-line bg-card text-xs font-semibold backdrop-blur" role="group" aria-label="Тіл / Язык">
@@ -65,8 +68,27 @@ export default function Invitation({ event: e, wishes, initialLang, past, demo =
         </div>
       )}
 
+      {/* 1. VIP: yurt doors that swing open onto the scene */}
+      {!opened && vip && (
+        <div className={`vip-gate fixed inset-0 z-50 overflow-hidden bg-[var(--env2)] ${opening ? "opening" : ""}`} data-testid="vip-gate">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={sceneFor(e.theme, e.scene)} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="door door-l content-start pt-[12vh]" aria-hidden><Rosette className="h-16 w-16 text-[var(--seal)] opacity-50" /></div>
+          <div className="door door-r content-start pt-[12vh]" aria-hidden><Rosette className="h-16 w-16 text-[var(--seal)] opacity-50" /></div>
+          <button onClick={open} aria-label={L("tap")}
+            className="gate-face absolute inset-0 z-[3] flex flex-col items-center justify-center gap-6 px-6 text-center text-[var(--gate-ink)]">
+            <p className="font-display text-sm tracking-[.4em] uppercase opacity-90">{type}</p>
+            <div className="medallion grid h-28 w-28 place-items-center rounded-full border-2 border-[var(--gate-ink)] shadow-2xl ring-4 ring-black/10">
+              <SealMark names={e.names} />
+            </div>
+            <p className="vip-foil font-display text-4xl leading-tight font-semibold">{e.names}</p>
+            <p className="tap-hint text-sm tracking-wide">{L("tap")}</p>
+          </button>
+        </div>
+      )}
+
       {/* 1. Envelope */}
-      {!opened && (
+      {!opened && !vip && (
         <div className={`env-overlay fixed inset-0 z-50 grid place-items-center px-6 ${opening ? "opening" : ""}`}
           style={{ background: "radial-gradient(circle at 50% 40%, var(--env), var(--env2))" }}>
           <button onClick={open} className="flex w-full max-w-[340px] flex-col items-center gap-6 text-[var(--seal)]" aria-label={L("tap")}>
@@ -100,11 +122,23 @@ export default function Invitation({ event: e, wishes, initialLang, past, demo =
         {/* 2. Cover */}
         <section className="relative flex min-h-dvh flex-col items-center justify-center px-6 pt-14 pb-10 text-center">
           <CoverCorners />
-          <p className="font-display text-sm tracking-[.4em] text-muted uppercase">{L("invite")}</p>
-          <CoverPhoto src={e.photo} alt={e.names} />
-          <p className="font-display text-xl text-accent italic">{type}</p>
-          <h1 className="names mt-1 font-display text-5xl leading-tight font-bold">{e.names}</h1>
-          <p className="mt-3 text-sm tracking-[.3em] text-muted">{shortDate(e.date)}</p>
+          {vip ? (
+            <div className="vip-halo flex w-full flex-col items-center rounded-full px-4 py-10">
+              <p className="font-display text-sm tracking-[.4em] text-accent2 uppercase">{L("invite")}</p>
+              <CoverPhoto src={e.photo} alt={e.names} />
+              <p className="font-display text-xl text-accent2 italic">{type}</p>
+              <h1 className="vip-foil mt-1 font-display text-5xl leading-tight font-bold">{e.names}</h1>
+              <p className="mt-3 text-sm font-semibold tracking-[.3em] text-accent2">{shortDate(e.date)}</p>
+            </div>
+          ) : (
+            <>
+              <p className="font-display text-sm tracking-[.4em] text-muted uppercase">{L("invite")}</p>
+              <CoverPhoto src={e.photo} alt={e.names} />
+              <p className="font-display text-xl text-accent italic">{type}</p>
+              <h1 className="names mt-1 font-display text-5xl leading-tight font-bold">{e.names}</h1>
+              <p className="mt-3 text-sm tracking-[.3em] text-muted">{shortDate(e.date)}</p>
+            </>
+          )}
           <Trim className="mt-8 w-full text-accent" />
         </section>
 

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import Invitation from "@/components/Invitation";
 import { DEMO_TYPES, demoEvent, demoWishes } from "@/lib/demo";
 import { t, TYPE_LABEL } from "@/lib/i18n";
-import { THEME_IDS, THEMES } from "@/lib/themes";
+import { isVip, THEME_IDS, THEMES } from "@/lib/themes";
 import type { EventType, Lang, Theme } from "@/lib/types";
 
 // Catalogue preview: one design for one kind of event, with made-up sample content.
@@ -32,7 +32,7 @@ export default async function DemoPage({ params, searchParams }: Props) {
           ← {lang === "ru" ? "Все дизайны" : "Барлық үлгілер"}
         </Link>
       )}
-      <Invitation event={demoEvent(p.type, p.theme)} wishes={demoWishes(p.type)} initialLang={lang} past={false} demo />
+      <Invitation event={demoEvent(p.type, p.theme)} wishes={demoWishes(p.type)} initialLang={lang} past={false} demo startOpen={frame === "1" && isVip(p.theme)} />
     </>
   );
 }
