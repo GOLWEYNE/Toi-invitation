@@ -6,8 +6,20 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const TYPES = ["wedding", "sundet", "mereitoi", "qyz_uzatu", "tusaukeser", "besik_toi", "syrga_salu", "kudalyq", "tugan_kun"];
-const THEMES = ["altyn", "aspan", "ornek", "gul", "aq"];
+const TYPES = ["wedding", "sundet", "mereitoi", "qyz_uzatu", "tusaukeser", "besik_toi", "syrga_salu", "kudalyq", "tugan_kun", "as"];
+const THEMES = ["altyn", "aspan", "ornek", "gul", "aq", "dala", "balapan", "tynysh"];
+// Which designs suit which event (same as template/lib/themes.ts and DESIGN.md).
+const SUITS = {
+  altyn: ["wedding", "mereitoi", "kudalyq", "syrga_salu", "qyz_uzatu"],
+  ornek: ["qyz_uzatu", "kudalyq", "syrga_salu", "mereitoi", "sundet"],
+  gul: ["wedding", "qyz_uzatu", "syrga_salu", "tugan_kun"],
+  aq: ["wedding", "tugan_kun", "mereitoi", "as"],
+  aspan: ["besik_toi", "wedding", "tugan_kun", "mereitoi"],
+  dala: ["sundet", "tusaukeser", "mereitoi", "kudalyq"],
+  balapan: ["tusaukeser", "besik_toi", "tugan_kun", "sundet"],
+  tynysh: ["as"],
+};
+const RESERVED = ["templates", "api", "h"]; // app routes, can't be invitation links
 const PHOTO_EXT = [".jpg", ".jpeg", ".png", ".webp"];
 const MUSIC_EXT = [".mp3", ".m4a", ".ogg", ".wav"];
 const PLACEHOLDER = /(TODO|TBD|lorem|ipsum|xxx|\?\?\?|\[.*?\]|<.*?>)/i;
@@ -23,8 +35,15 @@ export function validateEvent(ev, baseDir = process.cwd()) {
   for (const k of Object.keys(ev)) if (!known.includes(k)) warn(`Unknown field "${k}" (ignored)`);
 
   if (!/^[a-z0-9][a-z0-9-]{2,40}$/.test(ev.slug ?? "")) err("slug: 3-41 chars, lowercase latin letters, digits, dashes (e.g. aruzhan-dauren)");
+  else if (RESERVED.includes(ev.slug) || ev.slug.startsWith("demo-")) err(`slug: "${ev.slug}" is reserved, pick another`);
   if (!TYPES.includes(ev.type)) err(`type: one of ${TYPES.join(", ")}`);
   if (!THEMES.includes(ev.theme)) err(`theme: one of ${THEMES.join(", ")}`);
+  else if (ev.type === "as" && !SUITS[ev.theme].includes("as")) err('theme: for an ас use a calm design: "tynysh" (or "aq"). Festive designs are not appropriate');
+  else if (TYPES.includes(ev.type) && !SUITS[ev.theme].includes(ev.type)) {
+    const fit = THEMES.filter((t) => SUITS[t].includes(ev.type)).join(", ");
+    warn(`theme: "${ev.theme}" isn't one of the designs made for ${ev.type} (${fit}). Fine if the user chose it`);
+  }
+  if (ev.type === "as" && ev.music) warn("music: an ас is usually without music. Use it only if the family asked (quiet, no festive songs)");
 
   const langs = Array.isArray(ev.languages) ? ev.languages : [];
   if (!langs.includes("kk")) err('languages: must include "kk"');
@@ -119,7 +138,8 @@ export function validateEvent(ev, baseDir = process.cwd()) {
 
   // Media files
   const media = (key, exts, maxMb, warnMb) => {
-    if (!str(ev[key])) return err(`${key}: required (path to the user's own file)`);
+    if (ev[key] == null || ev[key] === "") return; // optional
+    if (!str(ev[key])) return err(`${key}: path to the user's own file`);
     if (/^https?:\/\//.test(ev[key])) return; // already uploaded
     const p = path.resolve(baseDir, ev[key]);
     if (!fs.existsSync(p)) return err(`${key}: file not found: ${p}`);
@@ -130,6 +150,8 @@ export function validateEvent(ev, baseDir = process.cwd()) {
   };
   media("photo", PHOTO_EXT, 5, 0.6); // WhatsApp previews are unreliable above ~600 KB
   media("music", MUSIC_EXT, 15, 6);
+  if (!ev.photo) warn("photo: none, the cover shows the design's ornament instead (and the WhatsApp preview has no picture)");
+  if (!ev.music && ev.type !== "as") warn("music: none, the page will be silent (no music button)");
 
   return { errors, warnings };
 }

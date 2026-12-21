@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { MAX_PARTY, type Lang, type RsvpStatus, type Wish } from "@/lib/types";
-import { ui, type UIKey } from "@/lib/i18n";
+import { MAX_PARTY, type EventType, type Lang, type RsvpStatus, type Wish } from "@/lib/types";
+import { ui as uiBase, type UIKey } from "@/lib/i18n";
 
 const ERR: Record<string, UIKey> = { rate: "errRate", invalid: "errInvalid", link: "errLink" };
 const input = "w-full rounded-2xl border border-line bg-transparent px-4 py-3 text-ink placeholder:text-muted focus:border-accent focus:outline-none";
@@ -26,7 +26,10 @@ async function post(url: string, body: object): Promise<{ ok?: boolean; error?: 
   } catch { return { error: "network" }; }
 }
 
-export function WishesBox({ slug, lang, initial }: { slug: string; lang: Lang; initial: Wish[] }) {
+type FormProps = { slug: string; lang: Lang; type: EventType; demo?: boolean };
+
+export function WishesBox({ slug, lang, initial, type, demo }: FormProps & { initial: Wish[] }) {
+  const ui = (k: UIKey, l: Lang) => uiBase(k, l, type);
   const [wishes, setWishes] = useState(initial);
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
   const [error, setError] = useState("");
@@ -36,7 +39,9 @@ export function WishesBox({ slug, lang, initial }: { slug: string; lang: Lang; i
     ev.preventDefault();
     const f = ev.currentTarget, fd = new FormData(f);
     setState("busy"); setError("");
-    const res = await post("/api/wishes", { slug, name: fd.get("name"), message: fd.get("message"), ...g.extra(f) });
+    const res: { ok?: boolean; error?: string; wish?: Wish } = demo
+      ? { ok: true, wish: { id: String(Date.now()), name: String(fd.get("name")), message: String(fd.get("message")), created_at: new Date().toISOString() } }
+      : await post("/api/wishes", { slug, name: fd.get("name"), message: fd.get("message"), ...g.extra(f) });
     if (res.ok) { if (res.wish) setWishes((w) => [res.wish!, ...w]); f.reset(); setState("done"); }
     else { setError(ui(ERR[res.error ?? ""] ?? "err", lang)); setState("idle"); }
   }
@@ -66,7 +71,8 @@ export function WishesBox({ slug, lang, initial }: { slug: string; lang: Lang; i
 
 const OPTIONS: RsvpStatus[] = ["yes", "no"];
 
-export function RsvpForm({ slug, lang }: { slug: string; lang: Lang }) {
+export function RsvpForm({ slug, lang, type, demo }: FormProps) {
+  const ui = (k: UIKey, l: Lang) => uiBase(k, l, type);
   const [status, setStatus] = useState<RsvpStatus | null>(null);
   const [guests, setGuests] = useState(1);
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
@@ -79,7 +85,7 @@ export function RsvpForm({ slug, lang }: { slug: string; lang: Lang }) {
     if (!status) return setError(ui("errInvalid", lang));
     const f = ev.currentTarget, fd = new FormData(f);
     setState("busy"); setError("");
-    const res = await post("/api/rsvp", {
+    const res: { ok?: boolean; error?: string } = demo ? { ok: true } : await post("/api/rsvp", {
       slug, name: fd.get("name"), status, guests: yes ? guests : 0,
       from_city: yes && fd.get("from_city") === "on", comment: fd.get("comment") ?? "", ...g.extra(f),
     });

@@ -39,6 +39,7 @@ const MIME = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
 
 async function putMedia(key) {
   const src = ev[key];
+  if (!src) return undefined; // photo and music are optional
   if (/^https?:\/\//.test(src)) return src;
   const abs = path.resolve(baseDir, src);
   const ext = path.extname(abs).toLowerCase();

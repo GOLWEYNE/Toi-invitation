@@ -7,7 +7,7 @@ These notes are **ideas and patterns only**. Never copy their text, images, orna
 - Main toi: үйлену тойы (wedding), қыз ұзату, сүндет той, мерейтой/юбилей, тұсаукесер, бесік той, сырға салу, құдалық, беташар, ас (memorial)
 - Other: туған күн, корпоратив, gender-reveal, date ("кездесуге шақыру"), coffee/breakfast/dinner invites, cinema, sports tournament, student party
 - Our template supports: wedding, qyz_uzatu, sundet, mereitoi, tusaukeser, besik_toi, syrga_salu, kudalyq, tugan_kun.
-- Not yet: **ас** (needs a calm, respectful design: no festive music, no "congratulations", no confetti/stars), беташар, corporate/date/fun invites.
+- ~~ас~~ (done 2026-12-21: `as` type with the calm `tynysh` design and memorial wording). Not yet: беташар, corporate, new-year, date/fun invites.
 
 ## Per-category details to ask for
 - **Wedding / қыз ұзату / құдалық / сырға салу**: couple (or bride) names; for қыз ұзату the invitation is written from the **bride's parents**; for wedding usually from the groom's parents.
@@ -55,4 +55,15 @@ These notes are **ideas and patterns only**. Never copy their text, images, orna
 1. ~~Program, dress code, add to calendar, arrival time~~ (done)
 2. ~~RSVP party size, from another city, comment; host totals~~ (done); CSV download done; still to do: filters
 3. ~~More themes: ұлттық өрнек, floral, modern minimal~~ (done: `ornek`, `gul`, `aq`)
-4. Ас type with a calm, respectful layout
+4. ~~Ас type with a calm, respectful layout~~ (done)
+5. Host page filters; map preview inside the page; photo gallery
+
+## kelshi.kz (looked at 2026-12-21)
+General patterns only; nothing copied.
+- Catalogue of ~64 designs in category tabs: свадьба 14, юбилей 12, ұзату 10, день рождения 6, сүндет 5, тұсаукесер 5, құдалық 4, business 3, ас 2, new year 2, бесік той 1.
+  Each design is shown with the same sample couple/date/venue so only the look differs. → We built `/templates`: category chips, recommended designs first, live phone previews, order code per card.
+- Each category has its own design language: wedding black/white or gold; сүндет той steppe, yurts, mountains, sunny (a young batyr); мерейтой warm gold banquet; ұзату saturated ethnic, saukele; құдалық national, warm gold; birthday navy + gold or floral.
+  → New designs `dala` (steppe), `balapan` (children), `tynysh` (ас); DESIGN.md maps each event to designs and tone.
+- Designs come with and without a photo. → `photo` is now optional (cover shows the ornament).
+- Tiers: free (limited guests, ad banner, catalogue music), ~4 500 ₸ (animated envelope, own music, add-to-calendar, personal guest links), ~10 000 ₸ (done-for-you by their team).
+  Ideas not built yet: personal per-guest links (`?to=<name>`), guest answer "thinking" (Ойланып жүрмін) as a third RSVP option.

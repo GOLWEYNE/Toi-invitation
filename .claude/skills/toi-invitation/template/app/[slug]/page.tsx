@@ -19,8 +19,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   return {
     title,
     description,
-    openGraph: { title, description, type: "website", locale: lang === "ru" ? "ru_RU" : "kk_KZ", images: [{ url: e.photo, alt: e.names }] },
-    twitter: { card: "summary_large_image", title, description, images: [e.photo] },
+    openGraph: { title, description, type: "website", locale: lang === "ru" ? "ru_RU" : "kk_KZ", ...(e.photo && { images: [{ url: e.photo, alt: e.names }] }) },
+    twitter: { card: e.photo ? "summary_large_image" : "summary", title, description, ...(e.photo && { images: [e.photo] }) },
   };
 }
 

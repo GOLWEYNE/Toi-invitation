@@ -72,6 +72,49 @@
   --btn-ink: #ffffff;
 }
 
+[data-theme="dala"] {       /* steppe: sky, sun, mountains, yurts */
+  --bg: #eef5fa;
+  --bg2: #cfe3f1;
+  --ink: #1d3349;
+  --muted: #5b7186;
+  --accent: #c8962e;      /* sun gold */
+  --accent2: #2a5f8f;     /* deep sky */
+  --card: rgba(255, 255, 255, 0.82);
+  --line: rgba(42, 95, 143, 0.26);
+  --env: #2a5f8f;
+  --env2: #183c5e;
+  --seal: #e9c46a;
+  --btn-ink: #ffffff;
+}
+[data-theme="balapan"] {    /* playful: peach + mint, balloons, for children */
+  --bg: #fff7f0;
+  --bg2: #fde3d3;
+  --ink: #5a3a2e;
+  --muted: #9a7565;
+  --accent: #ec8a5e;      /* peach coral */
+  --accent2: #4fa89a;     /* mint */
+  --card: rgba(255, 255, 255, 0.86);
+  --line: rgba(236, 138, 94, 0.38);
+  --env: #f3a983;
+  --env2: #e07f55;
+  --seal: #fff3e6;
+  --btn-ink: #ffffff;
+}
+[data-theme="tynysh"] {     /* calm and respectful, for ас: muted, no motion */
+  --bg: #f3f1ec;
+  --bg2: #e4e1d8;
+  --ink: #2e3532;
+  --muted: #6b736e;
+  --accent: #8a7a55;      /* muted bronze */
+  --accent2: #3f5a52;     /* deep grey-green */
+  --card: rgba(255, 255, 255, 0.72);
+  --line: rgba(63, 90, 82, 0.22);
+  --env: #3f5a52;
+  --env2: #27382f;
+  --seal: #d8d2c2;
+  --btn-ink: #ffffff;
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-bg2: var(--bg2);
@@ -162,6 +205,25 @@ body { margin: 0; font-family: var(--font-body); background: #1b1410; }
   to { transform: translate(var(--drift, 30px), 110vh) rotate(540deg); opacity: .9; }
 }
 .petal { animation: fall 16s linear infinite; }
+
+/* ---------- Дала ---------- */
+.sun-turn { animation: spin 120s linear infinite; }
+[data-theme="dala"] .names { color: var(--accent2); text-shadow: 0 2px 18px rgba(200, 150, 46, .35); }
+[data-theme="dala"] .float { animation: floaty 8s ease-in-out infinite; }
+
+/* ---------- Балапан ---------- */
+@keyframes rise { from { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-60vh) rotate(4deg); } to { transform: translateY(-125vh) rotate(-3deg); } }
+@keyframes beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } 45% { transform: scale(1.12); } }
+.balloon { animation: rise 24s linear infinite; }
+.beat { animation: beat 2.4s ease-in-out infinite; transform-origin: center; }
+[data-theme="balapan"] .names, [data-theme="balapan"] h2 { font-family: var(--nf-round), var(--font-display); font-weight: 800; letter-spacing: -.01em; }
+[data-theme="balapan"] .names { color: var(--accent); font-size: 2.6rem; }
+[data-theme="balapan"] .float { animation: floaty 5s ease-in-out infinite; }
+
+/* ---------- Тыныш: no festive motion at all ---------- */
+[data-theme="tynysh"] .names { color: var(--accent2); font-weight: 600; }
+[data-theme="tynysh"] :is(.spin-slow, .sun-turn, .orn-sway, .beat, .float, .day-ring, .tap-hint) { animation: none; }
+[data-theme="tynysh"] .day-ring { box-shadow: 0 0 0 3px var(--line); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }

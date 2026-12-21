@@ -8,15 +8,16 @@ import { HornPair } from "./Ornaments";
 import { Backdrop, Card, Trim, CoverCorners, CoverPhoto, FooterMark, MusicIcon, SealMark, ThemeCtx, ThemedDivider } from "./Decor";
 import { RsvpForm, WishesBox } from "./Forms";
 
-type Props = { event: EventData; wishes: Wish[]; initialLang: Lang; past: boolean };
+/** demo: catalogue preview with sample data (forms don't send anything). */
+type Props = { event: EventData; wishes: Wish[]; initialLang: Lang; past: boolean; demo?: boolean };
 
-export default function Invitation({ event: e, wishes, initialLang, past }: Props) {
+export default function Invitation({ event: e, wishes, initialLang, past, demo = false }: Props) {
   const [lang, setLang] = useState<Lang>(initialLang);
   const [opening, setOpening] = useState(false);
   const [opened, setOpened] = useState(false);
   const [playing, setPlaying] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
-  const L = (k: Parameters<typeof ui>[0]) => ui(k, lang);
+  const L = (k: Parameters<typeof ui>[0]) => ui(k, lang, e.type);
 
   // Lock scrolling until the envelope is opened
   useEffect(() => {
@@ -50,7 +51,7 @@ export default function Invitation({ event: e, wishes, initialLang, past }: Prop
   return (
     <ThemeCtx.Provider value={e.theme}>
     <div data-theme={e.theme} className="page-bg relative min-h-dvh overflow-x-hidden font-body text-ink">
-      <audio ref={audio} src={e.music} loop preload="auto" />
+      {e.music && <audio ref={audio} src={e.music} loop preload="auto" />}
       <Backdrop />
 
       {e.languages.includes("ru") && (
@@ -87,7 +88,7 @@ export default function Invitation({ event: e, wishes, initialLang, past }: Prop
         </div>
       )}
 
-      {opened && (
+      {opened && e.music && (
         <button onClick={toggleMusic} aria-label={playing ? L("musicOff") : L("musicOn")}
           className="fixed right-4 bottom-4 z-40 grid h-12 w-12 place-items-center rounded-full border border-line bg-card text-accent shadow-lg backdrop-blur">
           <MusicIcon playing={playing} />
@@ -177,7 +178,7 @@ export default function Invitation({ event: e, wishes, initialLang, past }: Prop
         {/* 6. Wishes */}
         <Section title={L("wishes")}>
           <p className="mb-4 text-muted">{L("wishLead")}</p>
-          <WishesBox slug={e.slug} lang={lang} initial={wishes} />
+          <WishesBox slug={e.slug} lang={lang} initial={wishes} type={e.type} demo={demo} />
         </Section>
 
         {/* 7. Hosts + countdown */}
@@ -190,7 +191,7 @@ export default function Invitation({ event: e, wishes, initialLang, past }: Prop
         {!past && (
           <Section title={L("rsvp")}>
             <p className="mb-4 text-muted">{L("rsvpLead")}</p>
-            <RsvpForm slug={e.slug} lang={lang} />
+            <RsvpForm slug={e.slug} lang={lang} type={e.type} demo={demo} />
           </Section>
         )}
 
@@ -254,13 +255,13 @@ function Countdown({ e, lang }: { e: EventData; lang: Lang }) {
   useEffect(() => { setNow(Date.now()); const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
   const target = startsAt(e).getTime();
   if (now !== null && now >= target)
-    return <p className="mt-6 font-display text-xl leading-snug text-accent2 italic" data-testid="thanks">{t(e.thank_you, lang) || ui("thanks", lang)}</p>;
+    return <p className="mt-6 font-display text-xl leading-snug text-accent2 italic" data-testid="thanks">{t(e.thank_you, lang) || ui("thanks", lang, e.type)}</p>;
   const left = Math.max(0, target - (now ?? target));
   const units: [number, Parameters<typeof ui>[0]][] = [
     [Math.floor(left / 864e5), "d"], [Math.floor(left / 36e5) % 24, "h"], [Math.floor(left / 6e4) % 60, "m"], [Math.floor(left / 1e3) % 60, "s"]];
   return (
     <div className="mt-6" data-testid="countdown">
-      <p className="mb-3 text-sm tracking-widest text-muted uppercase">{ui("until", lang)}</p>
+      <p className="mb-3 text-sm tracking-widest text-muted uppercase">{ui("until", lang, e.type)}</p>
       <div className="grid grid-cols-4 gap-2">
         {units.map(([v, k]) => (
           <div key={k} className="rounded-2xl border border-line py-3">

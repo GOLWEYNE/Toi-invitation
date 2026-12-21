@@ -179,3 +179,102 @@ export function LineDivider({ className = "" }: { className?: string }) {
     </div>
   );
 }
+
+// ---------- Дала theme ----------
+
+/** Low sun with rays (100×100), for the Дала seal, divider and music button. */
+export function Sun({ className, style }: P) {
+  return (
+    <svg viewBox="0 0 100 100" className={className} style={style} aria-hidden fill="currentColor">
+      <circle cx="50" cy="50" r="19" />
+      {Array.from({ length: 12 }, (_, i) => (
+        <path key={i} d="M50 6 L54 22 L46 22 Z" transform={`rotate(${i * 30} 50 50)`} opacity={i % 2 ? 0.55 : 0.9} />
+      ))}
+    </svg>
+  );
+}
+
+/** One киіз үй (yurt) silhouette: dome, walls, door and шаңырақ crown (100×70). */
+export function Yurt({ className, style }: P) {
+  return (
+    <svg viewBox="0 0 100 70" className={className} style={style} aria-hidden>
+      <path d="M8 40 C20 14 80 14 92 40 Z" fill="currentColor" />
+      <rect x="10" y="40" width="80" height="28" rx="2" fill="currentColor" opacity=".88" />
+      <path d="M10 46 H90 M10 56 H90" stroke="var(--seal)" strokeWidth="1.6" opacity=".7" />
+      <path d="M42 68 V50 C42 46 58 46 58 50 V68 Z" fill="var(--accent)" />
+      <ellipse cx="50" cy="19" rx="9" ry="3" fill="var(--seal)" opacity=".9" />
+    </svg>
+  );
+}
+
+/** Steppe at the bottom of the screen: far mountains with snow, near hills, two yurts; sun in the sky. */
+export function Steppe() {
+  return (
+    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden>
+      <Sun className="sun-turn absolute top-[7%] right-[8%] h-20 w-20 text-accent opacity-70" />
+      <svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMax slice" className="absolute inset-x-0 bottom-0 h-[26vh] w-full">
+        <path d="M0 110 L50 62 L82 88 L130 40 L170 80 L210 52 L258 96 L300 50 L350 86 L400 60 V160 H0 Z" fill="var(--accent2)" opacity=".28" />
+        <path d="M130 40 L146 56 L136 54 L128 60 L118 52 Z M300 50 L314 64 L304 62 L296 67 L288 60 Z M210 52 L222 64 L214 62 L206 66 Z" fill="#ffffff" opacity=".85" />
+        <path d="M0 128 C60 104 120 118 190 110 C260 102 330 120 400 106 V160 H0 Z" fill="var(--accent2)" opacity=".42" />
+        <path d="M0 146 C80 132 160 142 240 136 C300 132 350 140 400 134 V160 H0 Z" fill="var(--accent)" opacity=".35" />
+      </svg>
+      <Yurt className="absolute bottom-[5.5vh] left-[12%] h-12 w-16 text-[var(--accent2)] opacity-60" />
+      <Yurt className="absolute bottom-[6.5vh] left-[30%] h-8 w-11 text-[var(--accent2)] opacity-45" />
+    </div>
+  );
+}
+
+// ---------- Балапан theme ----------
+
+/** Rounded heart (100×100). */
+export function Heart({ className, style }: P) {
+  return (
+    <svg viewBox="0 0 100 100" className={className} style={style} aria-hidden fill="currentColor">
+      <path d="M50 86 C20 64 8 48 8 32 C8 18 19 9 31 9 C40 9 46 14 50 21 C54 14 60 9 69 9 C81 9 92 18 92 32 C92 48 80 64 50 86 Z" />
+    </svg>
+  );
+}
+
+/** Balloon on a curly string (40×100). */
+export function Balloon({ className, style, color = "var(--accent)" }: P & { color?: string }) {
+  return (
+    <svg viewBox="0 0 40 100" className={className} style={style} aria-hidden>
+      <ellipse cx="20" cy="22" rx="17" ry="21" fill={color} />
+      <ellipse cx="13" cy="14" rx="4" ry="7" fill="#fff" opacity=".35" />
+      <path d="M17 43 L23 43 L20 48 Z" fill={color} />
+      <path d="M20 48 C14 58 26 64 20 74 C14 84 24 90 20 99" fill="none" stroke={color} strokeWidth="1.4" opacity=".7" />
+    </svg>
+  );
+}
+
+// Fixed values: left %, size px, duration s, delay s, colour (0 accent, 1 accent2, 2 seal-ish).
+const BALLOONS = [[6, 34, 22, 0, 0], [20, 26, 26, 6, 1], [34, 30, 24, 13, 0], [58, 24, 28, 3, 1], [72, 32, 23, 9, 0], [88, 26, 27, 16, 1], [46, 22, 30, 19, 0]];
+const DOTS = [[10, 18, 1], [84, 12, 0], [64, 30, 1], [18, 52, 0], [90, 58, 1], [8, 78, 1], [76, 86, 0], [40, 8, 0], [52, 70, 1]];
+
+/** Balloons slowly rising and soft dots: playful, for children's events. */
+export function Balloons() {
+  return (
+    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden>
+      {DOTS.map(([x, y, c], i) => (
+        <span key={`d${i}`} className="absolute h-3 w-3 rounded-full opacity-30" style={{ left: `${x}%`, top: `${y}%`, background: c ? "var(--accent2)" : "var(--accent)" }} />
+      ))}
+      {BALLOONS.map(([x, s, dur, delay, c], i) => (
+        <Balloon key={i} className="balloon absolute -bottom-40 opacity-45" color={c ? "var(--accent2)" : "var(--accent)"}
+          style={{ left: `${x}%`, width: s, height: s * 2.5, animationDuration: `${dur}s`, animationDelay: `${delay}s` }} />
+      ))}
+    </div>
+  );
+}
+
+// ---------- Тыныш theme ----------
+
+/** Quiet divider: thin lines and a small open diamond, no motion. */
+export function QuietDivider({ className = "" }: { className?: string }) {
+  return (
+    <div className={`flex items-center justify-center gap-3 text-accent ${className}`} aria-hidden>
+      <span className="h-px w-14 bg-gradient-to-r from-transparent to-current opacity-60" />
+      <span className="h-2 w-2 rotate-45 border border-current" />
+      <span className="h-px w-14 bg-gradient-to-l from-transparent to-current opacity-60" />
+    </div>
+  );
+}

@@ -1,7 +1,7 @@
 export type Lang = "kk" | "ru";
 export type Text = { kk: string; ru?: string };
-export type EventType = "wedding" | "sundet" | "mereitoi" | "qyz_uzatu" | "tusaukeser" | "besik_toi" | "syrga_salu" | "kudalyq" | "tugan_kun";
-export type Theme = "altyn" | "aspan" | "ornek" | "gul" | "aq";
+export type EventType = "wedding" | "sundet" | "mereitoi" | "qyz_uzatu" | "tusaukeser" | "besik_toi" | "syrga_salu" | "kudalyq" | "tugan_kun" | "as";
+export type Theme = "altyn" | "aspan" | "ornek" | "gul" | "aq" | "dala" | "balapan" | "tynysh";
 export type RsvpStatus = "yes" | "yes_spouse" | "no";
 
 export interface EventData {
@@ -20,8 +20,8 @@ export interface EventData {
   gather_time?: string; // HH:MM, guests arrive (before `time`)
   program?: { time: string; text: Text }[];
   dress_code?: { text: Text; colors?: string[] };
-  photo: string; // URL
-  music: string; // URL
+  photo?: string; // URL; without it the cover shows the theme's ornament instead
+  music?: string; // URL; optional (ас is usually without music)
 }
 
 export interface EventRow { id: string; slug: string; host_token: string; data: EventData }
