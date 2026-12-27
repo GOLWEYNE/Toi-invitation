@@ -11,9 +11,9 @@ import { RsvpForm, WishesBox } from "./Forms";
 
 /** demo: catalogue preview with sample data (forms don't send anything). */
 /** startOpen: skip the opening (catalogue cards show the cover). */
-type Props = { event: EventData; wishes: Wish[]; initialLang: Lang; past: boolean; demo?: boolean; startOpen?: boolean };
+type Props = { event: EventData; wishes: Wish[]; initialLang: Lang; past: boolean; demo?: boolean; viewOnly?: boolean; startOpen?: boolean };
 
-export default function Invitation({ event: e, wishes, initialLang, past, demo = false, startOpen = false }: Props) {
+export default function Invitation({ event: e, wishes, initialLang, past, demo = false, viewOnly = false, startOpen = false }: Props) {
   const [lang, setLang] = useState<Lang>(initialLang);
   const [opening, setOpening] = useState(startOpen);
   const [opened, setOpened] = useState(startOpen);
@@ -209,11 +209,13 @@ export default function Invitation({ event: e, wishes, initialLang, past, demo =
           </Section>
         )}
 
-        {/* 6. Wishes */}
+        {/* 6. Wishes (hidden for view-only events: nothing can be saved) */}
+        {!viewOnly && (
         <Section title={L("wishes")}>
           <p className="mb-4 text-muted">{L("wishLead")}</p>
           <WishesBox slug={e.slug} lang={lang} initial={wishes} type={e.type} demo={demo} />
         </Section>
+        )}
 
         {/* 7. Hosts + countdown */}
         <Section title={L("hosts")}>
@@ -222,7 +224,7 @@ export default function Invitation({ event: e, wishes, initialLang, past, demo =
         </Section>
 
         {/* 8. RSVP (hidden once the event has started) */}
-        {!past && (
+        {!past && !viewOnly && (
           <Section title={L("rsvp")}>
             <p className="mb-4 text-muted">{L("rsvpLead")}</p>
             <RsvpForm slug={e.slug} lang={lang} type={e.type} demo={demo} />
