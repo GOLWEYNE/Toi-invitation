@@ -149,6 +149,8 @@ export default function Invitation({ event: e, wishes, initialLang, past, demo =
           <p className="mt-4 leading-relaxed whitespace-pre-line">{t(e.greeting, lang)}</p>
         </Section>
 
+        <Picture src={e.gallery?.[0]} />
+
         {/* 4. Date */}
         <Section title={L("when")}>
           <p className="font-display text-2xl font-semibold">{longDate(e.date, lang)}</p>
@@ -178,6 +180,8 @@ export default function Invitation({ event: e, wishes, initialLang, past, demo =
             {L("map")}
           </a>
         </Section>
+
+        <Picture src={e.gallery?.[1]} />
 
         {/* 5a. Program (optional) */}
         {!!e.program?.length && (
@@ -235,6 +239,17 @@ export default function Invitation({ event: e, wishes, initialLang, past, demo =
       </main>
     </div>
     </ThemeCtx.Provider>
+  );
+}
+
+/** Extra picture between sections (optional, decorative). */
+function Picture({ src }: { src?: string }) {
+  if (!src) return null;
+  return (
+    <div className="reveal px-5 py-8" data-testid="picture">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt="" className="w-full rounded-3xl border-4 border-[var(--accent)] shadow-2xl" />
+    </div>
   );
 }
 

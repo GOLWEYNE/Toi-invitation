@@ -16,5 +16,7 @@
     "gis_url": "https://2gis.kz/shymkent/firm/70000001038099925"
   },
   "hosts": { "kk": "Сайфудин – Бақытгүл" },
+  "photo": "media/maira-uzatu-cover.jpg",
+  "gallery": ["media/maira-uzatu-1.jpg", "media/maira-uzatu-2.jpg"],
   "music": "media/maira-uzatu.mp3"
 }

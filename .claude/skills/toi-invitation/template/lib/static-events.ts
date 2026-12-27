@@ -26,6 +26,8 @@ const EVENTS: EventData[] = [
     "hosts": {
       "kk": "Сайфудин – Бақытгүл"
     },
+    "photo": "/events/maira-uzatu-cover.jpg",
+    "gallery": ["/events/maira-uzatu-1.jpg", "/events/maira-uzatu-2.jpg"],
     "music": "/events/maira-uzatu.mp3"
   },
 ];

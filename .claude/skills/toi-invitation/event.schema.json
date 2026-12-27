@@ -34,6 +34,7 @@
       "properties": { "text": { "$ref": "#/$defs/text" }, "colors": { "type": "array", "maxItems": 6, "items": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" } } }
     },
     "photo": { "type": "string", "description": "Optional. Local path (relative to the event file): jpg/png/webp, the user's own. Without it the cover shows the design's ornament." },
+    "gallery": { "type": "array", "maxItems": 2, "items": { "type": "string" }, "description": "Optional. Up to 2 extra pictures (local paths): after the greeting and after the venue." },
     "scene": { "type": "string", "description": "VIP only, optional. Local path to this order's own AI-painted full-screen scene (9:16, webp/jpg, ~900x1600, under 400 KB). Without it the VIP design's built-in scene is used." },
     "music": { "type": "string", "description": "Optional. Local path: mp3/m4a/ogg/wav the user has the right to use. Usually none for an ас." }
   },

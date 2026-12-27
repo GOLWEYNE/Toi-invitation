@@ -37,7 +37,7 @@ export function validateEvent(ev, baseDir = process.cwd()) {
 
   if (!ev || typeof ev !== "object") return { errors: ["File is not a JSON object"], warnings };
 
-  const known = ["slug","type","theme","languages","names","date","time","utc_offset","greeting","venue","hosts","thank_you","photo","music","scene","gather_time","program","dress_code"];
+  const known = ["slug","type","theme","languages","names","date","time","utc_offset","greeting","venue","hosts","thank_you","photo","music","scene","gather_time","program","dress_code","gallery"];
   for (const k of Object.keys(ev)) if (!known.includes(k)) warn(`Unknown field "${k}" (ignored)`);
 
   if (!/^[a-z0-9][a-z0-9-]{2,40}$/.test(ev.slug ?? "")) err("slug: 3-41 chars, lowercase latin letters, digits, dashes (e.g. aruzhan-dauren)");
@@ -158,6 +158,15 @@ export function validateEvent(ev, baseDir = process.cwd()) {
   media("music", MUSIC_EXT, 15, 6);
   media("scene", PHOTO_EXT, 3, 0.4); // full-screen background: compress to ~900x1600 webp
   if (ev.scene && !VIP.includes(ev.theme)) warn(`scene: only VIP designs (${VIP.join(", ")}) show a scene; it is ignored for "${ev.theme}"`);
+  if (ev.gallery != null) {
+    if (!Array.isArray(ev.gallery) || ev.gallery.length > 2) err("gallery: list of up to 2 pictures");
+    else ev.gallery.forEach((g, i) => {
+      if (!str(g)) return err(`gallery[${i}]: path to a picture`);
+      if (/^https?:/.test(g)) return;
+      if (!PHOTO_EXT.includes(path.extname(g).toLowerCase())) err(`gallery[${i}]: use ${PHOTO_EXT.join(", ")}`);
+      if (!fs.existsSync(path.resolve(baseDir, g))) err(`gallery[${i}]: file not found: ${g}`);
+    });
+  }
   if (!ev.photo) warn("photo: none, the cover shows the design's ornament instead (and the WhatsApp preview has no picture)");
   if (!ev.music && ev.type !== "as") warn("music: none, the page will be silent (no music button)");
 

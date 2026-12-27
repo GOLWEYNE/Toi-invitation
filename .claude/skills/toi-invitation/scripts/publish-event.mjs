@@ -37,8 +37,7 @@ const SITE = (preview ? "http://localhost:3000" : process.env.SITE_URL || "http:
 const MIME = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp",
   ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".ogg": "audio/ogg", ".wav": "audio/wav" };
 
-async function putMedia(key) {
-  const src = ev[key];
+async function putMedia(key, src = ev[key]) {
   if (!src) return undefined; // photo and music are optional
   if (/^https?:\/\//.test(src)) return src;
   const abs = path.resolve(baseDir, src);
@@ -63,7 +62,8 @@ async function putMedia(key) {
 const token = () => crypto.randomBytes(18).toString("base64url");
 
 async function main() {
-  const data = { ...ev, utc_offset: ev.utc_offset ?? "+05:00", photo: await putMedia("photo"), music: await putMedia("music"), scene: await putMedia("scene") };
+  const data = { ...ev, utc_offset: ev.utc_offset ?? "+05:00", photo: await putMedia("photo"), music: await putMedia("music"), scene: await putMedia("scene"),
+    gallery: ev.gallery && await Promise.all(ev.gallery.map((src, i) => putMedia(`gallery${i + 1}`, src))) };
   let hostToken;
   if (SB) {
     const h = { Authorization: `Bearer ${KEY}`, apikey: KEY, "Content-Type": "application/json" };

@@ -23,6 +23,7 @@ export interface EventData {
   program?: { time: string; text: Text }[];
   dress_code?: { text: Text; colors?: string[] };
   photo?: string; // URL; without it the cover shows the theme's ornament instead
+  gallery?: string[]; // up to 2 extra picture URLs: after the greeting and after the venue
   music?: string; // URL; optional (ас is usually without music)
   scene?: string; // VIP only: URL of this order's own AI-painted scene; without it the design's built-in scene is used
 }
