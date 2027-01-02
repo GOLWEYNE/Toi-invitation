@@ -14,3 +14,6 @@ public/media/
 
 # Personal Claude Code settings
 .claude/settings.local.json
+
+# Built page (generated from page.template.html, embeds music)
+events/*/index.html
